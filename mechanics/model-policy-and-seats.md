@@ -14,7 +14,9 @@ work goes on under the implementation class where it once stopped ([`the-two-ses
 tells it). A seat is never briefed to economise: one told to be efficient declined to judge the one formula of an item
 that was wrong, and a second review of the same package found it ([`plans`](plans.md)). One table binds the models
 because no one place did: a seat's model was to change by a one-line edit, yet its name stood at many sites (process.md
-§Model policy, The binding table; The seats).
+§Model policy, The binding table; The seats). And what the sessions cost is read, not guessed: the split's projection
+came from the sessions' own transcripts, so each planning and implementation pull request carries a cost line read from
+the same source, and the policy's recheck reads those lines (process.md §Model policy, Review of this policy).
 
 ## Files
 
@@ -30,8 +32,10 @@ because no one place did: a seat's model was to change by a one-line edit, yet i
   the whole-branch review.
 - [starter/docs/skeletons/kickoff-implementation-session.md](../starter/docs/skeletons/kickoff-implementation-session.md)
   — its Launch line leaves the model to the table, and its seats section.
-- [starter/docs/skeletons/pr-description.md](../starter/docs/skeletons/pr-description.md) — the seat log, and what no
-  seat reviewed.
+- [starter/docs/skeletons/pr-description.md](../starter/docs/skeletons/pr-description.md) — the seat log, the cost line,
+  and what no seat reviewed.
+- [starter/tools/session_cost.py](../starter/tools/session_cost.py) — reads the harness's session transcripts and prints
+  the cost line.
 
 ## Depends on
 
@@ -43,6 +47,7 @@ because no one place did: a seat's model was to change by a one-line edit, yet i
   role.
 - [`handoffs-and-monitors`](handoffs-and-monitors.md) — the monitors-and-guides row.
 - [`working-with-the-owner`](working-with-the-owner.md) — the pull request lists provisional rulings and skipped seats.
+- `tools/session_cost.py` and the harness's session transcripts — the cost line.
 - Claude Code: `--model`, `--effort`, `/model`, `/effort` and the `.claude/agents/` folder (SETUP.md, items 1, 8 and
   11).
 
@@ -65,11 +70,15 @@ because no one place did: a seat's model was to change by a one-line edit, yet i
 2. Write the model policy into the host's process.md, in its vocabulary, with the table bound to the models the account
    offers (the owner's `/model`, SETUP.md, item 11).
 3. Copy the seat files and the package skeletons, and set each seat's `model` and `effort` to what its row says: a
-   rebinding is two edits, the seat file and the table, and no other site names a model.
+   rebinding is two edits, the seat file and the table, and no other site names a model, though a cost line or a log's
+   row repeats what ran and binds nothing.
 4. Launch each session as its class's row says in its Where set cell, the owner confirming `/effort` (SETUP.md, item 8).
-5. **Entering later.** Until then the host's own choice of models stands, and the texts of step 2 stay out of its
+5. Copy `tools/session_cost.py` with its test. A host whose harness keeps no such transcripts leaves the cost line out
+   of its process.md and says so in its process log.
+6. **Entering later.** Until then the host's own choice of models stands, and the texts of step 2 stay out of its
    process.md. Where the starter's text names a class or a seat, reword it or cut it; the main sites are the class
-   sentences of the ideation and loop paragraphs, the plan check's seat clause, stages 6 and 7, the taxonomy's seat row,
-   the kickoffs' Launch lines, CLAUDE.md's digest bullets and AGENTS.md's layout line.
-   `git grep -n -i -E 'binding table|seat|stand-in|planning class|implementation class|--effort|model policy'` finds the
-   rest (process.md §Canonical and pointer sites).
+   sentences of the ideation and loop paragraphs, the plan check's seat clause, stages 6 and 7, the cost line's clauses
+   there and in the hard stop, the taxonomy's seat row, the kickoffs' Launch lines, CLAUDE.md's digest bullets and
+   AGENTS.md's layout line.
+   `git grep -n -i -E 'binding table|seat|stand-in|planning class|implementation class|--effort|model policy|cost line'`
+   finds the rest (process.md §Canonical and pointer sites).

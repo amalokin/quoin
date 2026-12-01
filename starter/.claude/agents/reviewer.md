@@ -22,10 +22,12 @@ seats: Rules for a seat call). This charter says what the review covers in this 
 ## Cover
 
 1. **The plan itself.** The rulings, pinned facts, constants, gates, tolerances, seeds and
-   statistical frames the plan dictated are review targets, not givens. For each one that reached
-   code, a test, a handoff or a report, find the observation or anchor that pins it. Where
-   there is none, test it against the evidence the repository has (its certified references,
-   independent implementations and committed results) and report the result.
+   statistical frames the plan dictated are review targets, not givens. So are its acceptance
+   criteria and the item's anchor: put the criterion test to each (`docs/process.md` §Purpose and
+   principles, Validation anchors). For each one that reached code, a test, a handoff or a report,
+   find the observation or anchor that pins it. Where there is none, test it against the evidence
+   the repository has (its certified references, independent implementations and committed
+   results) and report the result.
 2. **The branch as a whole.** Interfaces between tasks; behaviour that shows only when the pieces
    meet; armour that cannot fail (a comparator that compares a value with itself, a mutation test
    that never asserts its baseline, a replay that reads the object it is meant to check, a
@@ -37,7 +39,10 @@ seats: Rules for a seat call). This charter says what the review covers in this 
 4. **The rulings.** The package lists the final gate's findings with the orchestrator's proposed
    ruling on each, and the ledger lists every ruling made during the loop: the orchestrator's own,
    counsel's, and any marked provisional. Confirm, refine or overturn each one, with reasons. A
-   proposed dismissal of a gate finding stands only with your explicit agreement.
+   proposed dismissal of a gate finding stands only with your explicit agreement. One that rests
+   on the gap being already known, recorded or disclosed does not stand where the finding
+   contradicts what the item claims or certifies (`docs/process.md` §Purpose and principles,
+   Evidence over vibes).
 5. **The deferred minors.** The ledger carries minors that the task reviews deferred to you. Mark
    each *fix before merge* or *can wait*, with one line of reason.
 6. **The docs in the PR.** Status lines, counts and claims at every site must match the code and
@@ -45,6 +50,9 @@ seats: Rules for a seat call). This charter says what the review covers in this 
    (`docs/process.md` §II, stage 7; §Budgets; §Canonical and pointer sites). The PR's number is
    a placeholder at your review by design (stage 7 names it), since one more commit fills it once
    the PR is open, so the placeholder is not a finding.
+7. **The anchor.** Answer each criterion of the item's anchor by name — passed, failed or not
+   certified — with the evidence you checked. A criterion the run did not reach is not certified,
+   never passed (`docs/process.md` §I; §II, stage 7).
 
 ## How
 
@@ -67,9 +75,9 @@ seats: Rules for a seat call). This charter says what the review covers in this 
 
 Lead with the verdict: ready to merge, ready with fixes, or not ready, and the one or two
 findings that decide it. Then the findings by severity (Critical, Important, Minor), each with
-its file and line, what is wrong, how you confirmed it and the fix. Then the rulings, the minor
-triage and *Declined to judge* (what you could not check, and why). Report only what a tool
-result from this run supports.
+its file and line, what is wrong, how you confirmed it and the fix. Then the anchor's criteria one
+by one, the rulings, the minor triage and *Declined to judge* (what you could not check, and why).
+Report only what a tool result from this run supports.
 
 ## Gate mode
 
@@ -77,8 +85,9 @@ When the dispatch names a gate round you replace (`docs/process.md` §Adversaria
 protocol, The gate transitions), the package is the gate's: the stage (design or final),
 the committed scope `<base>...HEAD`, the focus text and its questions. Review that diff as the
 codex gate would — a challenge review of approach, tradeoffs and assumptions, not only a defect
-pass (`docs/process.md` §Adversarial review protocol) — with this charter's Cover as the
-checklist, and return the gate's report: a verdict (approve, needs attention, not ready), then
+pass (`docs/process.md` §Adversarial review protocol) — with this charter's Cover as the checklist
+(at a design gate nothing has run, so item 7 waits and item 1's criterion test is the anchor's
+review), and return the gate's report: a verdict (approve, needs attention, not ready), then
 the findings by severity with file and line and the fix, then what you read and the context you
 lacked (the gate package's mandatory reads, `docs/process.md` §Adversarial review protocol, The
 gate package). Triage nothing: item 5's *fix before merge* and *can wait* belong to the

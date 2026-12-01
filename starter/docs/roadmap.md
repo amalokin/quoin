@@ -17,7 +17,8 @@ line in Standing decisions.*
 **Next** (one session each; its class, its gate, its spec):
 
 - **The first ideation session** — a planning-class session ([process.md](process.md) §I): it writes the first item's
-  design doc and links it from the entry below; its gate is the owner's review of its PR.
+  design doc, links it from the entry below and, in the same session, writes the plan, ending at the planning PR; its
+  gate is the owner's review of that PR.
 
 **The owner's open items:** none.
 

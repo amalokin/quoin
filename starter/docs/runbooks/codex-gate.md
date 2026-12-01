@@ -85,7 +85,7 @@ corners in a mechanism described in prose, simplify the mechanism rather than pa
 
 Every round is a dated row in the design's decision log (or its companion log once the wave is closed): the scope, the
 verdict and each finding's severity. How each finding is judged and logged, and that the review is advisory input and
-never an auto-apply, are the protocol's ([process.md](../process.md) §Adversarial review protocol, Judging); what
-follows the round — whether a fix wave earns another round, what counts toward the cap, what replaces a round that
-died — is [the gate transitions](../process.md#the-gate-transitions). The launcher's job id goes to the owner when a
-session reports.
+never an auto-apply, are the protocol's ([process.md](../process.md) §Adversarial review protocol, Judging and
+Advisory); what follows the round — whether a fix wave earns another round, what counts toward the cap, what replaces
+a round that died — is [the gate transitions](../process.md#the-gate-transitions). Who is told the job id, and when,
+is the protocol's Waiting on a job.

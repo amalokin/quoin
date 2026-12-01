@@ -24,7 +24,7 @@ inconsistency (check: not ready), 2 usage, 3 fetch found no open-access PDF
 ("closed").
 
 Settings come from the environment, read at import, each with its default:
-LIT_PROJECT (the repository's directory name — the main working tree's from any
+LIT_PROJECT (the repository's directory name — the main checkout's from any
 of its worktrees), LIT_PAPERS_DIR (docs/papers), LIT_REVIEW
 (docs/reports/literature-review.md), LIT_REQUESTS (REQUESTS.md in the papers
 directory), LIT_ENV (the key file, ~/.config/<LIT_PROJECT>/lit.env), LIT_STATE
@@ -68,11 +68,13 @@ def repository_name(root: Path) -> str:
     project. A main checkout is named by its own directory. A linked worktree's
     `.git` is a file pointing (`gitdir: <path>`) at a directory inside the main
     repository, whose `commondir` file names the repository's own git directory;
-    the name is then the main working tree's directory (a bare repository's,
+    the name is then the main checkout's directory (a bare repository's,
     without its `.git` suffix), so every worktree of one repository shares one
-    key file and one spacing directory. Anything else, a submodule, a stale
-    pointer, no repository at all, is named by `root`'s own directory. This runs
-    at import and never raises."""
+    key file and one spacing directory. A bare repository kept in a directory
+    such as `.bare`, one worktree per branch beside it, is named after that
+    directory, `.bare`, for every worktree, so such a layout sets `LIT_PROJECT`.
+    Anything else, a submodule, a stale pointer, no repository at all, is named by
+    `root`'s own directory. This runs at import and never raises."""
     try:
         dotgit = root / ".git"
         if not dotgit.is_file():

@@ -12,7 +12,9 @@ and capped, and a seat takes a round the tool cannot run (process.md §Adversari
 A gate reads committed history only: staged, unstaged and untracked work is invisible to it, as the first gate run on a
 contract like this one found, so a gate run before the commit reviews a branch without the work (process.md §Adversarial
 review protocol, Scopes). Its tool is also metered and can fail: a round can die at launch or mid-run before it returns
-anything, and a loop that waited on one would stall (§Adversarial review protocol, The gate transitions).
+anything, and a loop that waited on one would stall (§Adversarial review protocol, The gate transitions). And a ruling
+needs data or logic: where a finding contradicts what the item claims, that its gap is already known is neither
+([`evidence-rules`](evidence-rules.md)).
 
 ## Files
 
@@ -21,7 +23,8 @@ anything, and a loop that waited on one would stall (§Adversarial review protoc
 - [starter/tools/codex_gate.sh](../starter/tools/codex_gate.sh) — the launcher, which refuses a dash-led focus file.
 - [starter/docs/runbooks/codex-gate.md](../starter/docs/runbooks/codex-gate.md) — the invocation, the focus text and
   dead rounds.
-- [starter/docs/skeletons/gate-focus.md](../starter/docs/skeletons/gate-focus.md) — the house shape of a focus text.
+- [starter/docs/skeletons/gate-focus.md](../starter/docs/skeletons/gate-focus.md) — the house shape of a focus text, the
+  criterion test among a design gate's questions.
 - [starter/.claude/agents/reviewer.md](../starter/.claude/agents/reviewer.md) — its Gate mode, for a round the tool
   cannot run.
 - [starter/AGENTS.md](../starter/AGENTS.md) — read by every gate with its diff, and the launcher's line.

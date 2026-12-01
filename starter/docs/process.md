@@ -18,12 +18,19 @@ Which model sits in which seat is the [Model policy](#model-policy).
   No direct-to-main.
 - **Evidence over vibes.** Claims cite measurements, anchors or file:line, and every number carries its source: the
   command that printed it, the file and line, or the observation. Decisions get recorded rulings with rationale (the
-  decision-log habit), including *dismissals* of review findings. A web source is quoted only from raw page text
-  fetched with `curl`, never a summariser's output. A coverage claim needs a mutation check, and a surviving mutant is
-  a pin to add. An anchor that asks for the owner's judgment of something visual ships a rendering of it, never the
-  bare numbers behind it.
+  decision-log habit), including *dismissals* of review findings. A finding that contradicts what the item claims or
+  certifies is not dismissed, or left for later, on the ground that its gap is already known, recorded or disclosed: the
+  record shows that the gap is there, not that it is answered. A web source is quoted only from raw page text fetched
+  with `curl`, never a summariser's output. A coverage claim needs a mutation check, and a surviving mutant is a pin to
+  add. An anchor that asks for the owner's judgment of something visual ships a rendering of it, never the bare numbers
+  behind it.
 - **Validation anchors.** Every roadmap item names the check that certifies it before anything builds on it. An item
-  without an anchor isn't ready to implement.
+  without an anchor isn't ready to implement. An anchor, and each acceptance criterion a plan sets, is written so that a
+  right result passes it and a wrong one fails it — **the criterion test**: it names what is observed and the result
+  that passes; it says what it covers and what it does not certify; it reads only what exists or the plan produces,
+  within the limits the design itself sets; its purpose, the reasons it gives and its formula agree on what is measured;
+  a figure that decides nothing is labelled so, a target or a prior; and a gap its author knows of is declared beside
+  it, with a destination.
 - **One home per fact.** Every fact has one canonical home and every other site points at it (§Canonical and pointer
   sites; the taxonomy's last column). Docs are updated at merge time, in the same PR: the roadmap's status paragraph,
   the design's header and Active obligations and CLAUDE.md's Status are *replaced*, never appended to (§II stage 7).
@@ -41,16 +48,16 @@ the item is planned; *implementable* docs may go straight to the planning sessio
 runs as a main session of the planning class (§Model policy) and, like every session of that class, ends at its PR; it
 implements only what the owner sanctions in that session.
 
-**The house shape of a design doc** (its skeleton: [docs/skeletons/design.md](skeletons/design.md)): a **header** within its budget
-(§Budgets) — the roadmap item, the dates (written, last updated), the depth marker, one status per wave in the
-roadmap's template, the anchor in one line, where the rules, the rulings, the review records, the report, the plan and
-the explainer are, and a **Read first** line naming the sections a fresh session needs and their size; no headline
+**The house shape of a design doc** (its skeleton: [docs/skeletons/design.md](skeletons/design.md)): a **header** within
+its budget (§Budgets) — the roadmap item, the dates (written, last updated), the depth marker, one status per wave in
+the roadmap's template, the anchor in one line, where the rules, the rulings, the review records, the report, the plan
+and the explainer are, and a **Read first** line naming the sections a fresh session needs and their size; no headline
 figure and no ruling (a ruling made when the header is written is a dated log row the header cites); the goal and
 non-goals; the decisions, their series registered in [docs/id-registry.md](id-registry.md); the architecture; the
-validation anchor (with a labelled Result line once it ran); the work breakdown; an **Active obligations** section
-before the decision log — the open items for the item, and what it hands to a named next item with a fallback, each
-citing its source, updated at every merge that opens or closes one ("none open" is valid); and the **decision log** (a
-dated ruling + rationale table).
+validation anchor (once it ran, with a labelled Result line for each criterion: passed, failed or not certified, with
+its evidence); the work breakdown; an **Active obligations** section before the decision log — the open items for the
+item, and what it hands to a named next item with a fallback, each citing its source, updated at every merge that opens
+or closes one ("none open" is valid); and the **decision log** (a dated ruling + rationale table).
 
 **The decision log is a pair:** the table in the design and, where a wave's review records exceed about a thousand
 words that no plan or report already holds, the companion log `docs/designs/<slug>-design-log.md`. Rulings,
@@ -76,8 +83,9 @@ Every item, on the roadmap or outside it, is planned in one session and implemen
 both. The **planning session** runs on the planning class and ends at a hard stop. The **implementation session** runs
 on the implementation class and starts only from a plan that is already on `main`. Either session analyses
 intermediate results, makes educated decisions, and asks the owner only what only the owner can answer (batched via
-structured questions; trivia gets a default and a recorded ruling instead). The [Model policy](#model-policy) binds the
-models, the seats and their triggers.
+structured questions; trivia gets a default and a recorded ruling instead). The owner's rulings are recorded in the
+owner's words, quoted; what a session decides in the owner's place is recorded as the session's, a default taken under a
+blanket approval included. The [Model policy](#model-policy) binds the models, the seats and their triggers.
 
 **Checkouts.** No session checks out, resets, cleans, commits to or edits the main checkout: concurrent sessions share
 it, and a live process that imports from it — a server, a long run — freezes it until the owner stops it, pulls and
@@ -117,11 +125,11 @@ is the owner's). The operating detail is [docs/runbooks/worktree-sessions.md](ru
      into the design doc's decision log. The plan names its gate record by link.
    - Survey with scripts, and read slices of large dumps rather than the dumps.
 4. **Adversarial design review.** The adversarial gate after `git fetch origin`, scoped so the design doc is in the
-   reviewed diff (§Adversarial review protocol, Scopes), with focus text pointing at the design doc and the plan. Judge
-   every finding against the ground truth: **incorporate or dismiss, each with a recorded ruling** in the design doc's
-   decision log, and amend the plan. The log records each round and whether a re-gate follows
-   ([the gate transitions](#the-gate-transitions)); none is left pending at the hard stop. Findings the session cannot
-   adjudicate with data or logic escalate to the owner.
+   reviewed diff (§Adversarial review protocol, Scopes), with focus text pointing at the design doc and the plan and
+   putting the criterion test to each anchor and acceptance criterion. Judge every finding against the ground truth:
+   **incorporate or dismiss, each with a recorded ruling** in the design doc's decision log, and amend the plan. The log
+   records each round and whether a re-gate follows ([the gate transitions](#the-gate-transitions)); none is left
+   pending at the hard stop. Findings the session cannot adjudicate with data or logic escalate to the owner.
 
 **Hard stop.** The planning session ends by opening the **planning PR**: the plan with its row in the plans index
 ([docs/plans/README.md](plans/README.md); §Doc taxonomy, the Plan row), the design doc with its rulings and gate rows,
@@ -129,10 +137,11 @@ its Active obligations as the PR opens or closes them (§I) and its series' rows
 ([docs/id-registry.md](id-registry.md)), the roadmap's status paragraph set to *planned* with the plan's path and the
 entry's Design line linking the plan, and the queue's update — "Now and next" and CLAUDE.md's Status
 naming the next session (§Roadmap upkeep). The PR's number follows at the status sites and in the plan's index row, by
-one more commit (stage 7). The description lists the rulings made in the owner's place and the questions only the
-owner can answer. The session dispatches no implementers and writes no code or tests for the item.
-Merging the planning PR is the owner's go-ahead to implement. The one exception is implementation the owner sanctions
-in that session, for a change small and contained enough for the small-change lane.
+one more commit (stage 7). The description lists the rulings made in the owner's place (§Model policy, Records), the
+questions only the owner can answer and the cost line (§Model policy, Review of this policy). The session dispatches no
+implementers and writes no code or tests for the item. Merging the planning PR is the owner's go-ahead to implement. The
+one exception is implementation the owner sanctions in that session, for a change small and contained enough for the
+small-change lane.
 
 **Implementation session — stages 5–8**
 
@@ -151,14 +160,16 @@ branch `feature/<slug>` off `origin/main`.
    the orchestrator runs the full fast suite in the background beside each task review and gates the next dispatch on
    it. The orchestrator monitors progress and analyses intermediate results rather than delegating blind. A
    subagent's report is a claim: before acting on it the orchestrator checks the part that matters itself (the tree
-   state, the named tests, the fact a later task will build on). The **counsel triggers** apply throughout. Work the
-   plan does not cover — a new task, module or interface — is planning: stop and flag it. Fix waves that implement
-   ruled findings are part of the loop. The SDD ledger lives in `.superpowers/sdd/<date-slug>/` (the plan's file name
-   without `.md`), local and untracked (gitignored), kept and never deleted, holding the rulings (§Model policy,
-   Records); everything durable from it is promoted into the design doc's decision log and the item's report.
+   state, the named tests, the fact a later task will build on). A concern the report raises is a finding: the
+   orchestrator rules it — incorporated, dismissed or left for later with a destination — before the work goes on to a
+   review or a gate. The **counsel triggers** apply throughout. Work the plan does not cover — a new task, module or
+   interface — is planning: stop and flag it. Fix waves that implement ruled findings are part of the loop. The SDD
+   ledger lives in `.superpowers/sdd/<date-slug>/` (the plan's file name without `.md`), local and untracked
+   (gitignored), kept and never deleted, holding the rulings (§Model policy, Records); everything durable from it is
+   promoted into the design doc's decision log and the item's report.
 6. **Final adversarial review.** With every change committed (`git status --short` clean, stage 7's records included
-   but for what follows the gate: the gate's and the seats' decision-log rows, the open items the whole-branch review's
-   triage defers, and the PR number), the checks AGENTS.md names for a commit green and
+   but for what follows the gate: the gate's, the seats' and the cost line's decision-log rows, the open items the
+   whole-branch review's triage defers, and the PR number), the checks AGENTS.md names for a commit green and
    `git diff --stat origin/main...HEAD` covering the intended files, the adversarial gate `--base origin/main`
    (§Adversarial review protocol). Every finding addressed or explicitly acknowledged with a ruling. Then the
    **whole-branch review**: the reviewer seat and the second whole-branch review (§Model policy), one after the other,
@@ -167,16 +178,16 @@ branch `feature/<slug>` off `origin/main`.
    return. Their findings go into one fix wave. Every fix wave, the gate's and that one, follows
    [the gate transitions](#the-gate-transitions); a gate round after the whole-branch review counts, and its findings
    are trigger 1's.
-7. **PR.** Cut for owner review — the description, the test evidence (which gates ran), the anchor status, screenshots
-   for visible changes, the rulings made in the owner's place and the seat log (§Model policy). The same PR
-   **replaces** (never appends to) the item's roadmap status paragraph, the status line of its design's header and
-   CLAUDE.md's Status, each within its budget (§Budgets): the previous text leaves, what it said lives in the report or
-   the log, and every figure cut from a status site is grepped at its canonical home first and migrated there
-   verbatim, with its label, if absent. The same PR updates the design's Active obligations (resolved items leave, new
-   ones enter), links the report on the roadmap entry's Design line beside the plan's and records what it hands on in
-   the report's open-items section — every deferred minor by file and symbol, with a destination and a fallback,
-   routed to the next item if logical and to the later one otherwise (a parking-lot bullet where none exists), none
-   lost, never only in the SDD ledger. A status site carries "PR #N" and the PR's own date (the day it is cut) and
+7. **PR.** Cut for owner review — the description, the test evidence (which gates ran), the anchor's result criterion by
+   criterion, screenshots for visible changes, the rulings made in the owner's place, the seat log and the cost line
+   (§Model policy). The same PR **replaces** (never appends to) the item's roadmap status paragraph, the status line of
+   its design's header and CLAUDE.md's Status, each within its budget (§Budgets): the previous text leaves, what it said
+   lives in the report or the log, and every figure cut from a status site is grepped at its canonical home first and
+   migrated there verbatim, with its label, if absent. The same PR updates the design's Active obligations (resolved
+   items leave, new ones enter), links the report on the roadmap entry's Design line beside the plan's and records what
+   it hands on in the report's open-items section — every deferred minor by file and symbol, with a destination and a
+   fallback, routed to the next item if logical and to the later one otherwise (a parking-lot bullet where none exists),
+   none lost, never only in the SDD ledger. A status site carries "PR #N" and the PR's own date (the day it is cut) and
    states the result the merge makes true — "merged" is written in the PR, since the text reaches `main` only if the PR
    merges — never a merge SHA, a merge date or a branch name: git records the merge. The number is written once the PR
    is open, by one more commit on the branch; until then the status sites, the plan's index row and the banners carry
@@ -222,6 +233,11 @@ starts with a planning session, so an implementation session that reaches this p
 orchestrator did inline that belonged in the loop is declared as such in its PR and gets a retrospective review there
 — a gate round or a seat review — before it lands.
 
+A report's deferred minors may land the same way, as a **chore PR** that "Now and next" queues: an implementation-class
+session checks each against `main`, closes those a named check shows closed — a test, a command, a grep — and lists them
+with that check in the PR; one that needs an opinion is left, and what the PR leaves joins the owning design's Active
+obligations.
+
 ## Adversarial review protocol
 
 - **Reviewer:** OpenAI Codex through the codex plugin — a challenge review of approach, tradeoffs and assumptions, not
@@ -248,20 +264,21 @@ orchestrator did inline that belonged in the loop is declared as such in its PR 
   [the gate transitions](#the-gate-transitions). `--scope working-tree` exists for an informal look at uncommitted
   work; it is not a gate. Background mode for anything beyond a couple of files. The review reads the diff plus
   [AGENTS.md](../AGENTS.md), so AGENTS.md must be current.
-- **The gate package.** The focus text lives in a file (its skeleton: [docs/skeletons/gate-focus.md](skeletons/gate-focus.md))
-  and names its **mandatory reads** — the design sections that govern the diff and the item's editable surface with its exceptions
-  — and the questions that matter; on a re-gate it names the fix commit, lists the areas earlier rounds confirmed and
-  asks for a verdict. It carries no dash-led token: the companion reads one as a flag, and the launcher refuses the
-  file. The review states what it read or discloses the context it lacked.
+- **The gate package.** The focus text lives in a file (its skeleton:
+  [docs/skeletons/gate-focus.md](skeletons/gate-focus.md)) and names its **mandatory reads** — the design sections that
+  govern the diff and the item's editable surface with its exceptions — and the questions that matter; on a re-gate it
+  names the fix commit, lists the areas earlier rounds confirmed and asks for a verdict. It carries no dash-led token:
+  the companion reads one as a flag, and the launcher refuses the file. The review states what it read or discloses the
+  context it lacked.
 - **Document-review variant.** The same gate reviews prose — design docs, explainers, this document; the focus text
   names the questions the document must survive.
 - **Judging.** The orchestrator is the judge, not a stenographer. Each finding → *incorporated* (with the change) or
   *dismissed* (with data or logic; for a finding left for later, as [the gate transitions](#the-gate-transitions) say),
   logged in the design doc's decision-log table. A finding that survives two rounds of disagreement between
   orchestrator and reviewer, and is material, goes to the owner.
-- The review is **advisory input to the orchestrator**, never an auto-apply. Superpowers' own reviewers (the SDD spec
-  and quality reviewers, `requesting-code-review`) remain the per-task inner loop; the gates are the outer loop at
-  stages 4 and 6.
+- **Advisory.** The review is **advisory input to the orchestrator**, never an auto-apply. Superpowers' own reviewers
+  (the SDD spec and quality reviewers, `requesting-code-review`) remain the per-task inner loop; the gates are the outer
+  loop at stages 4 and 6.
 
 ### The gate transitions
 
@@ -417,21 +434,22 @@ Each role's model is bound here, and the two seat files' frontmatter carry their
 | Implementers and task reviewers | the least capable model that carries the role | — (named per dispatch) | named on every dispatch |
 
 A default the environment does not offer is **rebound at adoption**, in this table and the seat files: the seats and
-the planning class to the strongest model offered. The two-class split still earns its keep, since its value is the
+both session classes to the strongest model offered. The two-class split still earns its keep, since its value is the
 hard stop at the plan and the fresh context, not only the model. A bound model that fails **at run time** takes its
 stand-in by [the gate transitions](#the-gate-transitions), which also say where the ladder ends, and an implementation
 session lists in its PR what no seat reviewed. The two cases stay apart. Changing a binding is two edits by PR, the
-seat file and this table; no other site names a model. An orchestrator's effort is pinned at launch, since settings
-cannot pin max effort, and the owner confirms `/effort` at the session's start — a slash command the session cannot
-type. A session asked for work that belongs to the other class says so before it starts.
+seat file and this table; no other site names a model, though a record of what ran — a cost line, a log's row — repeats
+the identifier it found and binds nothing. An orchestrator's effort is pinned at launch, since settings cannot pin max
+effort, and the owner confirms `/effort` at the session's start — a slash command the session cannot type. A session
+asked for work that belongs to the other class says so before it starts.
 
 ### The seats
 
-Two subagent types, defined in [.claude/agents/](../.claude/agents/) with the model and effort pinned in their frontmatter and the
-file-writing tools removed; Bash stays for checks, and the charter forbids writes and commits through it. The session
-itself runs at max effort, so a seat runs at max by inheritance even where a pin were ignored. A seat is called
-whenever its trigger fires — the orchestrator does not weigh whether the call is needed — and is dispatched by agent
-type with no `model` parameter, which would override the pin.
+Two subagent types, defined in [.claude/agents/](../.claude/agents/) with the model and effort pinned in their
+frontmatter and the file-writing tools removed; Bash stays for checks, and the charter forbids writes and commits
+through it. The session itself runs at max effort, so a seat runs at max by inheritance even where a pin were ignored. A
+seat is called whenever its trigger fires — the orchestrator does not weigh whether the call is needed — and is
+dispatched by agent type with no `model` parameter, which would override the pin.
 
 | Seat | Agent type | Called |
 |---|---|---|
@@ -508,8 +526,9 @@ ruling it is — so the plan's readers see the current parameter. The **seat log
 trigger and what it changed (rulings made, findings by severity), and every provisional ruling and skipped seat — lives
 in the PR description and is copied into the design's decision log as the row "Seat log — ‹the session›", so it outlives
 the session; it moves to the companion log when the wave closes. The PR's "rulings made in the owner's place" are the
-tier-1 rulings on open questions and the orchestrator's dismissals; a tier-1 reading of a value from a committed source
-is listed, not reviewed.
+tier-1 rulings on open questions, the orchestrator's dismissals, each default taken under the owner's blanket approval
+and, in a planning PR, each rule of session conduct the plan adds to this document's, marked new; a tier-1 reading of a
+value from a committed source is listed, not reviewed.
 
 ### The cap
 
@@ -536,7 +555,12 @@ subagent, and may run beside one.
 **Review of this policy.** Any of these reopens the policy at the owner's review: a Critical finding, at the final gate
 or the whole-branch review, that traces to an orchestrator ruling a trigger should have sent to counsel; the owner
 having to correct course mid-loop; a defect that reached a gate because the orchestrator acted on a subagent's report
-without checking it. Recheck at every model release: a release moves both the capability gap and the price.
+without checking it. Recheck at every model release: a release moves both the capability gap and the price. The recheck
+reads what the sessions cost: the planning PR's and the implementation PR's descriptions each carry a **cost line** for
+the item's sessions — the harness's total by model for each that has ended and no earlier line totalled; for the one
+still running, the main chain's tokens by model and the subagents' recorded tokens, since its last total where it has
+one — printed by `tools/session_cost.py` from the sessions' transcripts and copied into the design's decision log; where
+the tool cannot run or the harness keeps no transcript, the line says that the cost was not read.
 
 ## Roadmap upkeep
 
@@ -560,28 +584,28 @@ without checking it. Recheck at every model release: a release moves both the ca
 ## Budgets
 
 The boot files and the design headers have word and line budgets, enforced by one fast check,
-`{{INTERPRETER}} -I tools/doc_budgets.py check` over [docs/doc-budgets.json](doc-budgets.json) (`init` writes the baselines for a fresh
-repository; [tests/docs/test_doc_budgets.py](../tests/docs/test_doc_budgets.py) wraps the check for a host whose suite
-runs pytest). The same check holds the no-SHA rule at
+`{{INTERPRETER}} -I tools/doc_budgets.py check` over [docs/doc-budgets.json](doc-budgets.json) (`init` writes the
+baselines for a fresh repository; [tests/docs/test_doc_budgets.py](../tests/docs/test_doc_budgets.py) wraps the check
+for a host whose suite runs pytest). The same check holds the no-SHA rule at
 status sites, that no id a design's Active obligations cites lives only in its companion log, and that every relative
-link in CLAUDE.md, AGENTS.md, README.md, the seat charters and `docs/` resolves to a file or a directory — links inside
-fenced code ignored, and the dated plans and handoffs held to a pinned list of their known dead links, so that a new one
-fails and a resolved one leaves the pin. The lists that grow — CLAUDE.md's doc map and Load-bearing facts, the
-roadmap's item entries, parking lot and standing decisions — are capped item by item and never in total, so a new item
-needs no raise: a doc-map row, an entry (its `###` or `####` heading and its text up to the next heading) or a
-top-level bullet (a line starting `- ` and the lines after it up to the next one, a blank line or a heading), each
-within its cap. The rest of those two files, process.md, AGENTS.md and README have totals that leave room to grow, and
-the boot path's total is a coarse alarm. Counting rules: words and tokens are whitespace-split tokens, characters are
-code points; a header or H1 block is the text after the title line up to the first `## ` heading; a doc-map row is
-counted whole; a status paragraph is the run of lines, up to a blank line or a heading, that contains `**Status:`, and
-every entry carries exactly one, bolded; lines inside fenced code and lines whose first non-blank character is `|` are
-exempt from the line limit; a design header's budget applies once its `active` flag in the JSON is set: from its first
-PR for a new design, from the PR that brings an existing header within its budget. The numbers — the item caps, the
-rests' totals, the whole-file totals and the baselines, CLAUDE.md's H1 block, the roadmap's status paragraphs, the
-design headers, the boot-path total and the line limit — live in the JSON alone; the assistant's memory index, outside
-the repository, is checked by hand against the number recorded there. A new design
-gets its row in the JSON's `design_headers` in the PR that adds it (the check fails on a design without one). Raising
-any number takes a dated row in [docs/process-log.md](process-log.md) and the change to the JSON in the same PR.
+link in CLAUDE.md, AGENTS.md, README.md, the seat charters and `docs/` resolves to a file or a directory, its
+`#fragment` to a heading of that file — links inside fenced code ignored, and the dated plans and handoffs held to a
+pinned list of their known dead links, so that a new one fails and a resolved one leaves the pin. The lists that grow —
+CLAUDE.md's doc map and Load-bearing facts, the roadmap's item entries, parking lot and standing decisions — are capped
+item by item and never in total, so a new item needs no raise: a doc-map row, an entry (its `###` or `####` heading and
+its text up to the next heading) or a top-level bullet (a line starting `- ` and the lines after it up to the next one,
+a blank line or a heading), each within its cap. The rest of those two files, process.md, AGENTS.md and README have
+totals that leave room to grow, and the boot path's total is a coarse alarm. Counting rules: words and tokens are
+whitespace-split tokens, characters are code points; a header or H1 block is the text after the title line up to the
+first `## ` heading; a doc-map row is counted whole; a status paragraph is the run of lines, up to a blank line or a
+heading, that contains `**Status:`, and every entry carries exactly one, bolded; lines inside fenced code and lines
+whose first non-blank character is `|` are exempt from the line limit; a design header's budget applies once its
+`active` flag in the JSON is set: from its first PR for a new design, from the PR that brings an existing header within
+its budget. The numbers — the item caps, the rests' totals, the whole-file totals and the baselines, CLAUDE.md's H1
+block, the roadmap's status paragraphs, the design headers, the boot-path total and the line limit — live in the JSON
+alone; the assistant's memory index, outside the repository, is checked by hand against the number recorded there. A new
+design gets its row in the JSON's `design_headers` in the PR that adds it (the check fails on a design without one).
+Raising any number takes a dated row in [docs/process-log.md](process-log.md) and the change to the JSON in the same PR.
 
 ## Conventions
 
@@ -633,7 +657,9 @@ once.
   tolerance from the termination criteria of the things compared (two fixed-point iterations of contraction factor
   `a`, each stopped at a step below `tol`, may differ by `2·tol/(1−a)`); prefer certificates — the stored object
   re-checked against its own defining equation — over comparing two approximations. A handoff's numeric ESCALATE
-  conditions obey this rule too.
+  conditions obey this rule too. A measurement gate also says what it reads at its edges — tied values, a missing cell,
+  a truncated table, another machine — and, where it is statistical, how often it fails a true result at the planned
+  sample.
 - **The run window is frozen.** During an official run the executing checkout takes no pulls, no commits, no rebuilds
   and no dependency updates; the run's runbook is the authority, and the monitor escalates instead of improvising.
 - **Artefacts.** Measurements land as committed JSON under `results/` with the command that produced them recorded;

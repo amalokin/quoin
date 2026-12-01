@@ -14,8 +14,10 @@ previous session's working notes as its brief, took them for the spec and began 
 described, until the owner redirected it to the roadmap. So the entry outranks every brief (process.md §II, stage 1).
 The anchor is there for the same reason in time: later work builds on an item's result, so what certifies it must exist
 before the work, and an item without one is not ready to implement (process.md §Purpose and principles, Validation
-anchors). A status that every merge adds to outgrows reading, so a status paragraph is replaced, not appended to
-([`one-home-per-fact`](one-home-per-fact.md)).
+anchors). How an anchor is written matters as much as having one: an item's first anchor was met as readily by a wrong
+rule as by the right one, and certified nothing until it was rewritten, so an anchor is written to the criterion test,
+which the same bullet gives. A status that every merge adds to outgrows reading, so a status paragraph is replaced, not
+appended to ([`one-home-per-fact`](one-home-per-fact.md)).
 
 ## Files
 

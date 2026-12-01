@@ -13,7 +13,9 @@ an agent, decides when work fans out (process.md §Model policy, Dispatch; SETUP
 the other dispatch rule: subagents carry most of a session's cost, so each dispatch names the least capable model that
 carries its role. A report is a claim: implementers once reported DONE with their work staged and not committed, and the
 contract reopens the policy when a defect reaches a gate through a report nobody checked, so the orchestrator looks at
-the tree and re-runs the named tests before it acts (process.md §II, stage 5; §Model policy, Dispatch). The ledger is
+the tree and re-runs the named tests before it acts (process.md §II, stage 5; §Model policy, Dispatch). A concern in a
+report is a finding for the same reason: one named in a fix report and left there came back as the next gate round's
+only finding, so the orchestrator rules each concern before the work goes on (process.md §II, stage 5). The ledger is
 untracked because its churn makes a poor diff, and kept because it holds the session's rulings and evidence until the
 durable ones are promoted into the design's log and the report.
 

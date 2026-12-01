@@ -19,3 +19,7 @@
 ## The deferred minors
 
 *The minors the task reviews deferred to the reviewer, each by file and symbol, for it to mark fix before merge or can wait (the reviewer charter, Cover 5).*
+
+## The anchor's result
+
+*The item's anchor, each criterion with the result the session claims for it and the path of its evidence, for the reviewer to answer criterion by criterion (the reviewer charter, Cover 7; process.md §II, stage 7).*

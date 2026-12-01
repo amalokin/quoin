@@ -14,7 +14,7 @@
 
 ## Plan rulings
 
-*The plan's decision record, with the pinned facts: the rulings `R-‹item›-‹n›`, each with its rationale and its cost if wrong, mirrored into the design's decision log; when a ruling of the loop amends the parameter one sets, it is rewritten in place and marked as whose ruling it is (process.md §II, stage 3; §Canonical and pointer sites, the record freeze; §Model policy, Records).*
+*The plan's decision record, with the pinned facts: the rulings `R-‹item›-‹n›`, each with its rationale and its cost if wrong, mirrored into the design's decision log, a rule of session conduct among them marked new for the planning PR's list; when a ruling of the loop amends the parameter one sets, it is rewritten in place and marked as whose ruling it is (process.md §II, stage 3 and the hard stop; §Canonical and pointer sites, the record freeze; §Model policy, Records).*
 
 ## Pinned facts
 
@@ -38,4 +38,4 @@
 
 ### Task ‹N›: ‹what it builds›
 
-*The task shape superpowers:writing-plans gives: Files to create, modify and test, by path; Interfaces, what the task consumes and produces, by name and signature; then the steps as checkboxes, the failing test first and a commit last (process.md §II, stage 3).*
+*The task shape superpowers:writing-plans gives: Files to create, modify and test, by path; Interfaces, what the task consumes and produces, by name and signature; then the steps as checkboxes, the failing test first and a commit last; each acceptance criterion written to the criterion test (process.md §II, stage 3; §Purpose and principles, Validation anchors).*

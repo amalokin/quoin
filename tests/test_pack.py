@@ -7,9 +7,11 @@ the pack and never above it. Python 3.9 or later; the standard library and pytes
 
 from __future__ import annotations
 
+import functools
 import importlib.util
 import os
 import re
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
@@ -35,8 +37,10 @@ TOKEN = re.compile(r"\{\{([A-Z_]+)\}\}")
 
 # A fill comment is one line: what the adopter fills, a semicolon, the rule the fill follows. FILL_OPEN finds every
 # comment that starts like one, so a malformed comment cannot slip past by missing the grammar's first characters.
+# FILL_GRAMMAR says it in the failure messages.
 FILL = re.compile(r"<!-- fill: [^>]+ -->")
 FILL_OPEN = re.compile(r"<!--\s*fill\b", re.IGNORECASE)
+FILL_GRAMMAR = "<!-- fill: what is filled; the rule it follows -->, on one line"
 
 # The shapes of an address and of a key or a token, which appear nowhere in the pack. This file's own text matches
 # none of them; an example needed by a test is built at run time from pieces.
@@ -90,14 +94,22 @@ PROCESS_HEADINGS = [
 # The extensions: sections an adopter keeps or deletes whole, each opening with the sentence that says when to adopt
 # it. The core never refers to one, so deleting either leaves nothing dangling.
 EXTENSIONS = ("## Extension — measurement work", "## Extension — plans verified in an overlay")
-ADOPTION = "Adopt this extension when"
+EXTENSION_OPENING = "Adopt this extension when"
 
 # A deleted extension's own vocabulary, which nothing left behind may use: the measurement extension's counsel
-# triggers 7–9, named alone or as the end of a range ("triggers 1–9").
-EXTENSION_TRACES = {EXTENSIONS[0]: re.compile(r"triggers? (?:[1-6][–-])?[7-9]\b|7–9", re.IGNORECASE)}
+# triggers 7–9, named alone or as the end of a range ("triggers 1–9"), the bare range "7–9" when it is not part of
+# a longer number ("17–95" is another range), and the names of two of its rules, "Gates from bounds" (also written
+# "gates-from-bounds") and "The run window is frozen". Each of the two names occurs in the pack nowhere but in that
+# section of the starter's process.md and in this file (a grep over the whole of pack/ showed it when they were
+# chosen), so a trace of one in another file of the starter is a rule of the deleted section that outlived it.
+EXTENSION_TRACES = {
+    EXTENSIONS[0]: re.compile(
+        r"triggers? (?:[1-6][–-])?[7-9]\b|(?<!\d)7–9(?!\d)|gates[ -]from[ -]bounds|run window", re.IGNORECASE
+    )
+}
 
 # process.md's word budget, counted as the budget check counts words: whitespace-split tokens.
-PROCESS_WORDS = 10_500
+PROCESS_WORDS = 11_250
 # The starter's document check. The pack's tests load it by its path and run it as `python3 -I <path>`, since they
 # cannot import the starter as a package.
 DOC_BUDGETS = STARTER / "tools" / "doc_budgets.py"
@@ -166,13 +178,14 @@ REPO_URL_TOKEN = "{" * 2 + "REPO_URL" + "}" * 2
 
 # CLAUDE.md's digest section, found by the start of its heading, and the section citation its bullets carry: a `§`,
 # then a section of process.md named by its heading's text or, for a session type, its numeral, up to a comma, a
-# semicolon or a closing parenthesis.
+# semicolon or a closing parenthesis (group 1); and, when a comma follows, what the citation says after it, up to a
+# semicolon or a closing parenthesis (group 2): the cited section's subsection ("§Model policy, Dispatch"), a stage
+# ("§II, stages 3 and 5") or other words of the sentence ("§II, the hard stop").
 DIGEST = "## Way of working"
-SECTION_CITATION = re.compile(r"§([^,;)]+)")
+SECTION_CITATION = re.compile(r"§([^,;)]+)(?:,([^;)]*))?")
 
-# A commit hash at a status site: seven to forty lower-case hex digits as a word. A seven-letter word spelled in a to
-# f or a long number is a false hit by this rule, and is reworded.
-SHA = re.compile(r"\b[0-9a-f]{7,40}\b")
+# What reads as a commit hash at a status site is the starter's document check's rule (`doc_budgets().SHA`), the one an
+# adopter's check applies: this file keeps no copy of it.
 # The token the adopter fills with the pack's tag and commit: a hash by the time it is written, so no status site has
 # it.
 VERSION_TOKEN = "{{QUOIN_VERSION}}"
@@ -195,6 +208,13 @@ DEFAULT_CELL = re.compile(r"`([^`]+)`, (\w+) effort")
 # brief the second whole-branch review, and its Gate mode is what the seat does for a gate round the gate's tool cannot
 # run. A rename would leave the contract citing a section that is not there.
 REVIEWER_SECTIONS = ["## Cover", "## Report", "## Gate mode"]
+
+# The gate launcher is a script run directly, never under an interpreter: a reader told to run it through the Python
+# tools' interpreter (`{{INTERPRETER}} tools/codex_gate.sh`, `python3 -I tools/codex_gate.sh`) or a shell (`bash …`) is
+# told wrong. An interpreter, its flags, then a path that ends in the launcher's name; the whitespace may wrap a line.
+INTERPRETED_GATE = re.compile(
+    r"(?<![\w./-])(?:\{\{INTERPRETER\}\}|python[\d.]*|(?:ba|z|da)?sh|node)(?![\w./-])(?:\s+-\S+)*\s+\S*codex_gate\.sh"
+)
 
 # The skeletons (process.md §Doc taxonomy, the Skeletons row): fourteen templates under
 # docs/skeletons/, each a document's house shape as a title and headings with one line of guidance under each and no
@@ -325,6 +345,10 @@ MODEL_WORD = re.compile(r"\b(?:fable|opus|sonnet|haiku)\b", re.IGNORECASE)
 # tuple is a file the service needs and no convention rides on. The tab in the Makefile's recipe is part of its
 # convention. The host knows nothing of the pack, so no file names it.
 HOST = PACK / "tests" / "fixtures" / "host"
+# Folders of the starter's layout that the host must not have: it keeps its decisions in docs/adr/ and its operations in
+# docs/runbook.md, and has no designs, no reports and no runbooks folder. `make check` is given HOST_CHECK_SECONDS.
+HOST_ABSENT = ("docs/designs", "docs/reports", "docs/runbooks")
+HOST_CHECK_SECONDS = 120
 HOST_FILES = {
     "README.md": (),
     "CONTRIBUTING.md": ("SVC-<n>: <subject>", "squash"),
@@ -449,6 +473,45 @@ def unfenced(lines: list[str]) -> list[tuple[int, str]]:
     return kept
 
 
+def fill_comment_faults(line: str) -> list[str]:
+    """What is wrong with each fill comment that opens on `line` against FILL_GRAMMAR, one message each, naming the
+    condition that failed: it does not open with '<!-- fill: ' (the spelling, case and spaces exact); it does not close
+    with ' -->' on the same line, or holds a '>' before it; it has no ';' between what is filled and the rule."""
+    faults = []
+    for opening in FILL_OPEN.finditer(line):
+        comment = FILL.match(line, opening.start())
+        if comment is None:
+            if not line.startswith("<!-- fill: ", opening.start()):
+                faults.append(f"does not open with '<!-- fill: ' (exact spelling and spaces), as {FILL_GRAMMAR}")
+            else:
+                faults.append(f"is not closed by ' -->' on its own line, or holds a '>' before it, as {FILL_GRAMMAR}")
+        elif ";" not in comment.group(0):
+            faults.append(f"has no ';' between what is filled and the rule it follows, as {FILL_GRAMMAR}")
+    return faults
+
+
+def fill_comment_problems(text: str) -> list[str]:
+    """`line N: <fault>: <the line>` for each fill comment of a Markdown text outside fenced code that is not as
+    FILL_GRAMMAR says; a documented example inside a fence is no fill comment."""
+    lines = text.splitlines()
+    return [
+        f"line {index + 1}: {fault}: {line.strip()[:90]}"
+        for index, line in unfenced(lines)
+        for fault in fill_comment_faults(line)
+    ]
+
+
+def open_fence_line(text: str) -> int | None:
+    """The number of the line that opens a fence the text never closes, or None: read as markdown_links reads, a line
+    that starts with three backticks or three tildes opens a fence or closes the open one, so an odd number of fence
+    lines leaves the last one open and every line after it reads as fenced code."""
+    opened = None
+    for number, line in enumerate(text.splitlines(), 1):
+        if line.startswith(FENCES):
+            opened = None if opened is not None else number
+    return opened
+
+
 def section_headings(text: str) -> list[str]:
     """The `## ` and `### ` heading lines of a Markdown text, outside fenced code, in order."""
     return [line.rstrip() for _, line in unfenced(text.splitlines()) if line.startswith(("## ", "### "))]
@@ -465,13 +528,34 @@ def heading_slugs(text: str) -> set[str]:
     return {github_slug(line) for _, line in unfenced(text.splitlines()) if re.match(r"#{1,6} ", line)}
 
 
+def section_span(lines: list[str], heading: str, *, prefix: bool = False) -> tuple[int, int] | None:
+    """(start, end) of the first section that `heading` names among `lines`: the index of its heading line, and the
+    index after its last line, which is the line before the next heading of the same or a higher level, or the end.
+
+    The one reader of a section, which `section_body` and `without_section` project. The heading line is the first line
+    outside fenced code that reads `heading` exactly (trailing blanks aside), or with `prefix` that starts with it, for
+    a heading whose text goes on past what is cited (the digest's "## Way of working — the digest (…)"); a heading
+    inside fenced code opens or ends nothing. None when no line opens a section.
+    """
+    outside = unfenced(lines)
+    level = len(heading) - len(heading.lstrip("#"))
+    starts = [
+        index for index, line in outside if (line.startswith(heading) if prefix else line.rstrip() == heading)
+    ]
+    if not starts:
+        return None
+    ends = [index for index, line in outside if index > starts[0] and re.match(rf"#{{1,{level}}} ", line)]
+    return starts[0], ends[0] if ends else len(lines)
+
+
 def without_section(text: str, heading: str) -> str:
-    """The text with one `## ` section cut out: from its heading line to the next `## ` heading, or to the end."""
+    """The text with one section cut out (`section_span`): from its heading line to the next heading of the same or a
+    higher level, or to the end. Raises ValueError when no line reads `heading`."""
     lines = text.splitlines(keepends=True)
-    start = next(index for index, line in enumerate(lines) if line.rstrip() == heading)
-    later = [index for index, line in unfenced(lines) if index > start and line.startswith("## ")]
-    end = later[0] if later else len(lines)
-    return "".join(lines[:start] + lines[end:])
+    span = section_span(lines, heading)
+    if span is None:
+        raise ValueError(f"no section '{heading}'")
+    return "".join(lines[: span[0]] + lines[span[1] :])
 
 
 def dangling_references(root: Path, deleted: tuple[str, ...]) -> list[str]:
@@ -507,92 +591,83 @@ def dangling_references(root: Path, deleted: tuple[str, ...]) -> list[str]:
     return problems
 
 
-def h1_block(text: str) -> str:
-    """The text after the title line up to the first `## ` heading: the block the budget check calls the H1 block."""
-    block = []
-    for line in text.splitlines()[1:]:
-        if line.startswith("## "):
-            break
-        block.append(line)
-    return "\n".join(block)
-
-
-def section_lines(text: str, prefix: str) -> list[str]:
-    """The lines under the `## ` heading that starts with `prefix`, up to the next `## ` heading outside fenced code.
-
-    Empty when no heading starts with it.
-    """
-    kept, inside, fenced = [], False, False
-    for line in text.splitlines():
-        if line.startswith(FENCES):
-            fenced = not fenced
-        if not fenced and line.startswith("## "):
-            inside = line.startswith(prefix)
-        elif inside:
-            kept.append(line)
-    return kept
-
-
-def top_level_bullets(lines: list[str]) -> list[str]:
-    """Each top-level bullet of `lines` as one text: a line starting `- ` and the lines after it up to the next bullet,
-    a blank line or a heading."""
-    bullets: list[str] = []
-    current: list[str] = []
-    for line in lines:
-        if line.startswith("- "):
-            if current:
-                bullets.append("\n".join(current))
-            current = [line]
-        elif current and line.strip() and not line.startswith("#"):
-            current.append(line)
-        else:
-            if current:
-                bullets.append("\n".join(current))
-            current = []
-    if current:
-        bullets.append("\n".join(current))
-    return bullets
-
-
-def status_paragraphs(text: str) -> list[str]:
-    """The runs of lines, each up to a blank line or a heading, that hold a bolded `**Status:` marker."""
-    paragraphs: list[str] = []
-    run: list[str] = []
-    for line in text.splitlines() + [""]:
-        if not line.strip() or re.match(r"#{1,6}\s", line):
-            if any("**Status:" in item for item in run):
-                paragraphs.append("\n".join(run))
-            run = []
-        else:
-            run.append(line)
-    return paragraphs
-
-
-def core_section_names() -> set[str]:
-    """What a citation of process.md may call a core section: its heading's text, or a session type's numeral."""
-    names = set()
+def core_section_headings() -> dict[str, str]:
+    """What a citation of process.md may call a core section, and the heading line it names: the heading's text, or a
+    session type's numeral."""
+    found = {}
     for heading in PROCESS_HEADINGS:
         if heading in EXTENSIONS:
             continue
         title = heading.lstrip("#").strip()
-        names.add(title)
+        found[title] = heading
         numeral = re.match(r"([IV]+)\. ", title)
         if numeral:
-            names.add(numeral.group(1))
-    return names
+            found[numeral.group(1)] = heading
+    return found
 
 
-def section_body(text: str, heading: str) -> list[tuple[int, str]]:
-    """(line number, line) of every line under the line that reads `heading`, up to the next heading of the same or a
-    higher level outside fenced code. Empty when no line reads `heading`."""
+def core_section_names() -> set[str]:
+    """What a citation of process.md may call a core section: its heading's text, or a session type's numeral."""
+    return set(core_section_headings())
+
+
+def label_key(label: str) -> str:
+    """A subsection's name as a citation may spell it: lower-cased, a closing period or colon and a leading 'the'
+    dropped ("The binding table" and "the binding table" are one)."""
+    key = " ".join(label.lower().split()).rstrip(".:")
+    return key[4:] if key.startswith("the ") else key
+
+
+def section_subsections(process_text: str, name: str) -> tuple[set[str], set[int]]:
+    """(the labels, the stage numbers) that a citation of the core section `name` may name below it: the text of a
+    `###` or deeper heading under the section, and a bolded run-in label that opens a paragraph, a bullet or a numbered
+    step (`**Checkouts.**`, `- **Waiting on a job.**`, `4. **Adversarial design review.**`), each as `label_key` spells
+    it; and the number of each numbered step. Both empty for a name that is no core section."""
+    heading = core_section_headings().get(name)
+    if heading is None:
+        return set(), set()
+    labels, stages = set(), set()
+    for _, line in unfenced([line for _, line in section_body(process_text, heading)]):
+        found = re.match(r"#{3,6} (.+)", line)
+        run_in = re.match(r"(?:- |(\d+)\. )?\*\*([^*]+)\*\*", line)
+        if found:
+            labels.add(label_key(found.group(1)))
+        elif run_in:
+            labels.add(label_key(run_in.group(2)))
+            if run_in.group(1):
+                stages.add(int(run_in.group(1)))
+    return labels, stages
+
+
+def subsection_problems(text: str, process_text: str) -> list[str]:
+    """One line for each `§` citation of a core section in `text` whose words after the comma name no subsection of
+    that section: not a label of `section_subsections`, and not a stage locator ("stage 3", "stages 3 and 5") naming
+    steps the section numbers. A citation of no core section is not read here (the citation tests report it), and a
+    citation with nothing after its section reads as the section alone."""
+    problems = []
+    for name, rest in cited_sections(text):
+        if not rest:
+            continue
+        labels, stages = section_subsections(process_text, name)
+        if not labels and not stages:
+            continue
+        stage = re.fullmatch(r"stages? (\d+(?: and \d+)*)", rest.lower())
+        if stage:
+            missing = [number for number in map(int, stage.group(1).split(" and ")) if number not in stages]
+            if missing:
+                problems.append(f"§{name}, {rest}: the section has no step {missing}")
+        elif label_key(rest) not in labels:
+            problems.append(f"§{name}, {rest}: no subsection of that name under the section")
+    return problems
+
+
+def section_body(text: str, heading: str, *, prefix: bool = False) -> list[tuple[int, str]]:
+    """(line number, line) of every line under the line that reads `heading` (or with `prefix` starts with it), up to
+    the next heading of the same or a higher level outside fenced code (`section_span`), the fence lines among them.
+    Empty when no line opens the section."""
     lines = text.splitlines()
-    outside = unfenced(lines)
-    level = len(heading) - len(heading.lstrip("#"))
-    starts = [index for index, line in outside if line.rstrip() == heading]
-    if not starts:
-        return []
-    ends = [index for index, line in outside if index > starts[0] and re.match(rf"#{{1,{level}}} ", line)]
-    return [(number + 1, lines[number]) for number in range(starts[0] + 1, ends[0] if ends else len(lines))]
+    span = section_span(lines, heading, prefix=prefix)
+    return [] if span is None else [(number + 1, lines[number]) for number in range(span[0] + 1, span[1])]
 
 
 def fenced_blocks(lines: list[str]) -> list[str]:
@@ -618,24 +693,29 @@ def table_rows(lines: list[str]) -> list[list[str]]:
     return [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines if line.startswith("|")]
 
 
-def section_citations(text: str) -> list[str]:
-    """The name that each `§` of a Markdown text introduces, outside fenced code, read as the digest check reads it
-    (SECTION_CITATION, with whitespace folded). A table row is read cell by cell, so that a citation ends where its cell
-    does and not at the next comma, rows further down."""
+def cited_sections(text: str) -> list[tuple[str, str]]:
+    """(section, what follows the comma, or "") of each `§` of a Markdown text, outside fenced code, read as the digest
+    check reads it (SECTION_CITATION, with whitespace folded). A table row is read cell by cell, so that a citation ends
+    where its cell does and not at the next comma, rows further down. The one reader of the citations."""
     lines = [line for _, line in unfenced(text.splitlines())]
     pieces = ["\n".join(line for line in lines if not line.startswith("|"))]
     pieces += [cell for row in table_rows(lines) for cell in row]
-    return [" ".join(match.group(1).split()) for piece in pieces for match in SECTION_CITATION.finditer(piece)]
+    return [
+        (" ".join(match.group(1).split()), " ".join((match.group(2) or "").split()))
+        for piece in pieces
+        for match in SECTION_CITATION.finditer(piece)
+    ]
+
+
+def section_citations(text: str) -> list[str]:
+    """The name that each `§` of a Markdown text introduces, outside fenced code (`cited_sections`)."""
+    return [name for name, _ in cited_sections(text)]
 
 
 def binding_rows(text: str) -> dict[str, list[str]]:
     """The binding table of a process.md text: each row's cells keyed by its role cell, the header and the separator
     left out. Raises ValueError when the section holds no table with the expected header and four cells to a row."""
-    rows = [
-        [cell.strip() for cell in line.strip().strip("|").split("|")]
-        for _, line in section_body(text, BINDING_TABLE)
-        if line.startswith("|")
-    ]
+    rows = table_rows([line for _, line in section_body(text, BINDING_TABLE)])
     if not rows or rows[0] != BINDING_HEADER or any(len(row) != len(BINDING_HEADER) for row in rows):
         raise ValueError(f"'{BINDING_TABLE}' holds no table headed {', '.join(BINDING_HEADER)}")
     return {row[0]: row for row in rows[2:]}
@@ -784,9 +864,10 @@ def launch(record: Path) -> tuple[Path, list[str]] | None:
 
 
 def atx_headings(lines: list[str]) -> list[tuple[int, int]]:
-    """(index, level) of every heading line, `#` to `######` and a space, in order."""
+    """(index, level) of every heading line outside fenced code, `#` to `######` and a space, in order; the index is the
+    line's place among `lines`. A `# ` comment line inside a fenced block is no heading."""
     found = []
-    for index, line in enumerate(lines):
+    for index, line in unfenced(lines):
         match = ATX.match(line)
         if match:
             found.append((index, len(match.group(1))))
@@ -840,7 +921,7 @@ def skeleton_content_problems(text: str, *, kickoff: bool = False) -> list[str]:
     if "<!--" in text:
         problems.append("it holds an HTML comment: a skeleton's guidance is a line of text, never a fill comment")
     names = core_section_names()
-    cited = [" ".join(match.group(1).split()) for match in SECTION_CITATION.finditer(text)]
+    cited = section_citations(text)
     problems += [f"it cites '{name}', which is no core section of process.md" for name in cited if name not in names]
     if not cited:
         problems.append("it cites no section of process.md with '§'")
@@ -852,6 +933,61 @@ def skeleton_content_problems(text: str, *, kickoff: bool = False) -> list[str]:
         problems += [
             f"'{heading}' cites no section of process.md" for heading, body in bodies if "§" not in " ".join(body)
         ]
+    return problems
+
+
+# ADOPTING.md's placeholder table lists, in each row's "Stands in" sentence, the files where the placeholder stands: a
+# file as a code span (`README.md`, `tools/lit.py`) or, for a few, by what it is (the roadmap, the runbooks). The words
+# below are the ones the table uses for such a file, each with the starter files it names, so that a row can be compared
+# with the files that hold its token; every word must occur in its row. A file named by its words is the one place a
+# prose phrase is pinned, since the table gives no path for it.
+PLACEHOLDER_PROSE_SITES = {
+    "PROJECT": {"the roadmap": ("docs/roadmap.md",), "the survey document": ("docs/reports/literature-review.md",)},
+    "OWNER": {"the process log": ("docs/process-log.md",)},
+    "REPO_URL": {"the literature runbook": ("docs/runbooks/literature-search.md",)},
+    "INTERPRETER": {
+        "the runbooks": ("docs/runbooks/literature-search.md", "docs/runbooks/worktree-sessions.md"),
+        "the paper queue": ("docs/papers/REQUESTS.md",),
+        "the setup handoff": ("docs/handoffs/HANDOFF-research-setup.md",),
+    },
+}
+FILE_SPAN = re.compile(r"[\w./-]+\.(?:md|py|sh)|\.gitignore")
+
+
+def placeholder_site_problems(
+    adopting_text: str, root: Path, prose: dict[str, dict[str, tuple[str, ...]]] = PLACEHOLDER_PROSE_SITES
+) -> list[str]:
+    """One line for each row of the placeholder table of `adopting_text` whose "Stands in" files are not exactly the
+    files under `root` that hold its token: the row's code spans that look like a file (a suffix .md, .py or .sh, or
+    .gitignore), and the files of the `prose` words it uses, against every text file of `root` that holds the token
+    (two braces around the placeholder's name). A row is read from "Stands in" up to "Filled in"; a prose word that its
+    row lacks is a problem, and so is a placeholder with no row."""
+    rows = {
+        match.group(1): row[1]
+        for row in table_rows([line for _, line in section_body(adopting_text, "### The placeholders")])
+        if (match := re.fullmatch(r"`\{\{([A-Z_]+)\}\}`", row[0]))
+    }
+    problems = [f"no row for {{{{{name}}}}}" for name in sorted(PLACEHOLDERS - set(rows))]
+    for name, meaning in sorted(rows.items()):
+        token = "{{" + name + "}}"
+        if "Stands in" not in meaning:
+            problems.append(f"{token}: the row has no 'Stands in' sentence")
+            continue
+        stands = meaning[meaning.index("Stands in") :].split("Filled in")[0]
+        named = {span for span in re.findall(r"`([^`]+)`", stands) if FILE_SPAN.fullmatch(span)}
+        for words, files in prose.get(name, {}).items():
+            if words in stands:
+                named |= set(files)
+            else:
+                problems.append(f"{token}: the row no longer says '{words}'")
+        holding = {
+            path.relative_to(root).as_posix() for path in text_files(root) if token in path.read_text(encoding="utf-8")
+        }
+        if named != holding:
+            problems.append(
+                f"{token}: the row omits {sorted(holding - named)} and names {sorted(named - holding)}, "
+                f"which do not hold it"
+            )
     return problems
 
 
@@ -871,17 +1007,113 @@ def index_name(cell: str) -> str | None:
     return match.group(1) if match else None
 
 
-def unlinked_mentions(text: str) -> list[str]:
-    """`<line>: <name>` for each mechanic that `text` names in a code span, outside fenced code, other than as the text
-    of a link to its page, [`name`](name.md): a name left as code points at nothing."""
+def unlinked_mention_sites(text: str) -> list[tuple[int, str]]:
+    """(line number, name) for each mechanic that `text` names in a code span, outside fenced code, other than as the
+    text of a link to its page, [`name`](name.md): a name left as code points at nothing."""
     found = []
     for index, line in unfenced(text.splitlines()):
         for span in NAME_SPAN.finditer(line):
             name = span.group(1)
             linked = line[: span.start()].endswith("[") and line[span.end() :].startswith(f"]({name}.md")
             if name in MECHANICS and not linked:
-                found.append(f"{index + 1}: {name}")
+                found.append((index + 1, name))
     return found
+
+
+def unlinked_mentions(text: str) -> list[str]:
+    """`<line>: <name>` for each site of `unlinked_mention_sites`."""
+    return [f"{number}: {name}" for number, name in unlinked_mention_sites(text)]
+
+
+def mechanics_link_problems(index_text: str, pages: dict[str, str]) -> list[str]:
+    """What is wrong with how the index and the `pages` (label to text) name the mechanics, one line each and each
+    problem once: a mechanic with no row that opens with [`name`](name.md); and a mechanic named in a code span without
+    its link, in the index or a page. A row whose first cell names the mechanic as code, or as a link to another page,
+    is reported as that code span at its line and not also as a row that is missing."""
+    index_lines = index_text.splitlines()
+    left_in_a_row = {
+        name
+        for number, name in unlinked_mention_sites(index_text)
+        if index_lines[number - 1].startswith("|") and f"`{name}`" in table_rows([index_lines[number - 1]])[0][0]
+    }
+    firsts = [row[0] for row in table_rows(index_lines)[2:]]
+    problems = []
+    for name in MECHANICS:
+        want = f"[`{name}`]({name}.md)"
+        if want not in firsts and name not in left_in_a_row:
+            problems.append(f"the index has no row that opens with {want}")
+    for label, text in {relative(MECHANICS_INDEX): index_text, **pages}.items():
+        problems += [f"{label}:{found}: a mechanic named as code and not linked" for found in unlinked_mentions(text)]
+    return problems
+
+
+# What a mechanics page's "Entering later" step finds with `git grep`: the starter's sites of the mechanic. The step
+# names each command as a code span, its flags -n, -i and -E and one pattern, which the test runs over the starter's
+# text files and counts the lines that match, as `git grep -n` prints them. `git grep` itself is not run: it reads the
+# repository's index, and the pack's tests also run in a release clone and on files not yet added. A pattern with -E
+# is a POSIX extended expression, which `re` reads alike for the operators the pages use (alternation, groups, a dot
+# and an escaped dot); one without -E is a basic expression, which must hold none of its operators and is then plain
+# text.
+GIT_GREP = re.compile(r"`(git grep [^`]+)`")
+GREP_FLAGS = {"-n", "-i", "-E"}
+BASIC_EXPRESSION_OPERATORS = set("\\.[]*^$")
+
+
+def entering_later_step(page_text: str) -> str | None:
+    """The text of the page's "Entering later" step, the lines of the step joined and their whitespace folded, or None
+    when the Grafting has none."""
+    step = None
+    for _, line in section_body(page_text, "## Grafting"):
+        if ENTERING_LATER.match(line):
+            step = [line]
+        elif step is not None and STEP.match(line):
+            break
+        elif step is not None:
+            step.append(line)
+    return None if step is None else " ".join(" ".join(step).split())
+
+
+def git_greps(step: str) -> list[tuple[set[str], str]]:
+    """(flags, pattern) of each `git grep` command that a step gives as a code span. Raises ValueError for a command
+    that is not `git grep` with only the flags of GREP_FLAGS and one pattern: a path or another flag would change what
+    it finds, and is not reproduced here."""
+    found = []
+    for match in GIT_GREP.finditer(step):
+        tokens = shlex.split(match.group(1))
+        words, flags = tokens[2:], set()
+        while words and words[0].startswith("-"):
+            flags.add(words.pop(0))
+        if not flags <= GREP_FLAGS or len(words) != 1:
+            raise ValueError(f"'{match.group(1)}' is not git grep with {sorted(GREP_FLAGS)} and one pattern")
+        found.append((flags, words[0]))
+    return found
+
+
+def grep_matches(flags: set[str], pattern: str, root: Path) -> list[str]:
+    """`<file>:<line>` of each line of the text files under `root` that matches as `git grep <flags> <pattern>` matches
+    it: an extended expression with -E, else plain text (ValueError for a basic expression with operators), and case
+    folded with -i."""
+    if "-E" not in flags and BASIC_EXPRESSION_OPERATORS & set(pattern):
+        raise ValueError(f"'{pattern}' is a basic expression with operators, which the reading here does not follow")
+    expression = re.compile(pattern if "-E" in flags else re.escape(pattern), re.IGNORECASE if "-i" in flags else 0)
+    return [
+        f"{path.relative_to(root).as_posix()}:{number}"
+        for path in text_files(root)
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if expression.search(line)
+    ]
+
+
+def entering_later_problems(page_text: str, root: Path) -> list[tuple[str, int]]:
+    """(pattern, lines it matches) for each `git grep` of the page's "Entering later" step run over `root`; a page with
+    no step, or a step with no such command, raises ValueError."""
+    step = entering_later_step(page_text)
+    if step is None:
+        raise ValueError("the Grafting has no 'Entering later' step")
+    commands = git_greps(step)
+    if not commands:
+        raise ValueError("the 'Entering later' step gives no `git grep` command")
+    return [(pattern, len(grep_matches(flags, pattern, root))) for flags, pattern in commands]
 
 
 def mechanics_page_problems(page: Path) -> list[str]:
@@ -914,7 +1146,7 @@ def mechanics_page_problems(page: Path) -> list[str]:
         if not what or "\n\n" in what or what.startswith(("- ", "|", "#", "1. ", *FENCES)):
             problems.append("What is not one paragraph of prose")
         files = [line for _, line in section_body(text, "## Files")]
-        bullets = top_level_bullets(files)
+        bullets = doc_budgets().top_level_bullets(text, "## Files")
         if not bullets or any(line.strip() and not line.startswith(("- ", " ")) for line in files):
             problems.append("Files is not a bullet list")
         for bullet in bullets:
@@ -931,7 +1163,7 @@ def mechanics_page_problems(page: Path) -> list[str]:
                 problems.append(f"the Files link '{label}' is no path under starter/")
             if not bullet[opening.end() :].strip(" \t\n—–-:"):
                 problems.append(f"the Files bullet for '{label}' does not say what that file holds")
-        variants = top_level_bullets([line for _, line in section_body(text, "## Variants")])
+        variants = doc_budgets().top_level_bullets(text, "## Variants")
         if not variants or not " ".join(variants[0].split()).startswith(DEFAULT_VARIANT):
             problems.append(f"the first Variants bullet does not open with '{DEFAULT_VARIANT.strip()}'")
         grafting = [line.rstrip() for _, line in section_body(text, "## Grafting")]
@@ -966,8 +1198,10 @@ def mechanics_page_problems(page: Path) -> list[str]:
     return problems
 
 
+@functools.lru_cache(maxsize=None)
 def doc_budgets():
-    """The starter's document check, loaded from its path."""
+    """The starter's document check, loaded from its path once. This file reads the budget check's rules from it (the
+    H1 block, a status paragraph, a top-level bullet, a commit hash at a status site) and keeps no copy of them."""
     spec = importlib.util.spec_from_file_location("starter_doc_budgets", DOC_BUDGETS)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -996,14 +1230,25 @@ def test_adopting_table_names_every_placeholder():
 
 
 def test_fill_comments_have_the_grammar():
-    bad = []
-    for path in markdown_files():
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            for opening in FILL_OPEN.finditer(line):
-                comment = FILL.match(line, opening.start())
-                if comment is None or ";" not in comment.group(0):
-                    bad.append(f"{relative(path)}:{number}: {line.strip()[:90]}")
-    assert not bad, "fill comments that are not one line of 'what; the rule it follows':\n" + "\n".join(bad)
+    """Every fill comment outside fenced code is `FILL_GRAMMAR`; each failure says which condition failed. A documented
+    example inside a code fence is read by no one as a fill comment, so it is not held to the grammar."""
+    bad = [
+        f"{relative(path)}:{problem}"
+        for path in markdown_files()
+        for problem in fill_comment_problems(path.read_text(encoding="utf-8"))
+    ]
+    assert not bad, f"fill comments that are not {FILL_GRAMMAR}:\n" + "\n".join(bad)
+
+
+def test_no_markdown_file_leaves_a_fence_open():
+    """An unclosed fence reads the rest of the file as code, so its links, headings and fill comments go unchecked (and
+    CommonMark reads it so too). No Markdown file of the pack ends inside a fence."""
+    left = [
+        f"{relative(path)}:{number}: a fence opened and never closed"
+        for path in markdown_files()
+        if (number := open_fence_line(path.read_text(encoding="utf-8"))) is not None
+    ]
+    assert not left, "files whose last fence stays open:\n" + "\n".join(left)
 
 
 def test_relative_links_resolve_inside_the_pack():
@@ -1053,7 +1298,7 @@ def test_process_headings_are_the_contract():
     assert section_headings("\n".join(lines)) == PROCESS_HEADINGS
     for heading in EXTENSIONS:
         opening = next(line for line in lines[lines.index(heading) + 1 :] if line.strip())
-        assert ADOPTION in opening, f"'{heading}' must open with its adoption sentence"
+        assert EXTENSION_OPENING in opening, f"'{heading}' must open with its adoption sentence"
 
 
 @pytest.mark.parametrize(
@@ -1092,6 +1337,27 @@ def test_process_headings_are_the_contract():
             ("docs/planted.md", "when one of the counsel triggers 1–9 fires"),
             "still carries 'triggers 1–9' of a deleted section",
         ),
+        (
+            EXTENSIONS[:1],
+            ("docs/planted.md", "the checks of items 7–9 wait"),
+            "still carries '7–9' of a deleted section",
+        ),
+        (EXTENSIONS[:1], ("docs/planted.md", "see pages 17–95 of the report"), None),
+        (
+            EXTENSIONS[:1],
+            ("docs/planted.md", "the tolerance follows Gates from bounds"),
+            "still carries 'Gates from bounds' of a deleted section",
+        ),
+        (
+            EXTENSIONS[:1],
+            ("docs/planted.md", "the gates-from-bounds rule"),
+            "still carries 'gates-from-bounds' of a deleted section",
+        ),
+        (
+            EXTENSIONS[:1],
+            ("docs/planted.md", "nothing is pulled during the run window"),
+            "still carries 'run window' of a deleted section",
+        ),
     ],
     ids=[
         "measurement-deleted",
@@ -1103,13 +1369,19 @@ def test_process_headings_are_the_contract():
         "slug-planted-in-the-core",
         "trigger-number-planted-in-the-core",
         "trigger-range-planted-elsewhere",
+        "bare-range-planted-elsewhere",
+        "another-range-is-no-trace",
+        "gates-from-bounds-planted-elsewhere",
+        "gates-from-bounds-hyphenated-planted-elsewhere",
+        "run-window-planted-elsewhere",
     ],
 )
 def test_extension_deletion_leaves_no_dangling_reference(tmp_path, deleted, plant, expected):
     """Each extension deleted from a scratch copy of the starter, then both: nothing left points at what went. Each
     planted case leaves one trace of the deleted measurement extension — a link in the core or in another file, its
-    heading text, its anchor as bare text, a trigger number of its own or a range ending in one — and the check must
-    name that trace."""
+    heading text, its anchor as bare text, a trigger number of its own or a range ending in one, the bare range 7–9 or
+    the name of one of its rules (Gates from bounds, the run window) — and the check must name that trace; a range that
+    only contains those digits (17–95) is no trace."""
     root = tmp_path / "starter"
     shutil.copytree(STARTER, root, ignore=shutil.ignore_patterns(*SKIPPED_DIRS))
     process = root / "docs" / "process.md"
@@ -1146,6 +1418,39 @@ def test_doc_budgets_check_passes_on_the_starter():
     assert done.returncode == 0, done.stdout + done.stderr
 
 
+# The R ids the id registry's pattern and the document check's grammar are held to agree on: the ones both read, and
+# the ones both leave (a word in the item's place, a letter pair before the digits, three number parts).
+R_IDS_READ = ["R-1-3", "R-SVC-301-1", "R-ABC-123-4", "R-2a-14", "R-3b-7", "R-ext-3"]
+R_IDS_LEFT = ["R-quoin-pack-12", "R-AB12-301-4", "R-1-2-3"]
+
+
+def registry_r_pattern() -> str:
+    """The R row's pattern in the starter's id registry, without its `\\b`s and with its escaped pipes read."""
+    rows = [
+        line
+        for line in (STARTER / "docs" / "id-registry.md").read_text(encoding="utf-8").splitlines()
+        if line.startswith("| **R ")
+    ]
+    assert len(rows) == 1, rows
+    cells = re.split(r"(?<!\\)\|", rows[0])
+    pattern = re.fullmatch(r"\s*`(.+)`\s*", cells[2])
+    assert pattern, cells[2]
+    text = pattern.group(1).replace("\\|", "|")
+    assert text.startswith("\\b") and text.endswith("\\b"), text
+    return text[2:-2]
+
+
+def test_the_registrys_r_pattern_reads_the_ids_the_document_check_reads():
+    """The registry follows the tool, which is what checks: both read the same R ids and leave the same ones."""
+    pattern, ident = registry_r_pattern(), doc_budgets().ID
+    for found in R_IDS_READ:
+        assert re.fullmatch(pattern, found), f"the registry's pattern does not read {found}"
+        assert re.fullmatch(ident, found), f"the tool's grammar does not read {found}"
+    for left in R_IDS_LEFT:
+        assert not re.fullmatch(pattern, left), f"the registry's pattern reads {left}"
+        assert not re.fullmatch(ident, left), f"the tool's grammar reads {left}"
+
+
 def test_starter_boot_files_exist():
     problems = []
     for name in BOOT_FILES:
@@ -1176,8 +1481,9 @@ def test_claude_digest_cites_process_and_adds_nothing():
     A bullet's `§Name` must name a core section of process.md, so a digest cannot cite an extension, which a project
     may delete, nor a section that does not exist.
     """
-    lines = section_lines((STARTER / "CLAUDE.md").read_text(encoding="utf-8"), DIGEST)
-    bullets = top_level_bullets(lines)
+    claude = (STARTER / "CLAUDE.md").read_text(encoding="utf-8")
+    lines = [line for _, line in section_body(claude, DIGEST, prefix=True)]
+    bullets = doc_budgets().top_level_bullets(claude, DIGEST)
     names = core_section_names()
     problems = []
     for line in lines:
@@ -1185,7 +1491,7 @@ def test_claude_digest_cites_process_and_adds_nothing():
             problems.append(f"not a bullet: {line.strip()[:70]}")
     for bullet in bullets:
         where = bullet.splitlines()[0][:70]
-        cited = [" ".join(match.group(1).split()) for match in SECTION_CITATION.finditer(bullet)]
+        cited = section_citations(bullet)
         if "process.md" not in bullet:
             problems.append(f"does not contain 'process.md': {where}")
         if not cited:
@@ -1199,12 +1505,15 @@ def test_claude_digest_cites_process_and_adds_nothing():
 
 def test_status_sites_carry_no_sha():
     """No commit hash, and no token that becomes one, at a status site: CLAUDE.md's H1 block and the roadmap's status
-    paragraphs and 'Now and next' (process.md §Budgets: the no-hash rule at status sites)."""
+    paragraphs and 'Now and next' (process.md §Budgets: the no-hash rule at status sites). The sites and what reads as a
+    hash are the document check's own (`doc_budgets()`), so the starter's text is held to the rule an adopter's check
+    applies."""
     claude = (STARTER / "CLAUDE.md").read_text(encoding="utf-8")
     roadmap = (STARTER / "docs" / "roadmap.md").read_text(encoding="utf-8")
-    block = h1_block(claude)
-    queue = "\n".join(section_lines(roadmap, "## Now and next"))
-    paragraphs = status_paragraphs(roadmap)
+    tool = doc_budgets()
+    block = tool.h1_block(claude)
+    queue = "\n".join(line for _, line in section_body(roadmap, "## Now and next", prefix=True))
+    paragraphs = tool.status_paragraphs(roadmap)
     # The sites must hold text, else the check would pass over nothing.
     assert [line for line in block.splitlines() if line.startswith("**Status")], "CLAUDE.md's H1 block has no Status"
     assert [line for line in block.splitlines() if line.startswith("**Next:**")], "CLAUDE.md's H1 block has no Next"
@@ -1214,7 +1523,7 @@ def test_status_sites_carry_no_sha():
     sites.update({f"roadmap status paragraph {number}": text for number, text in enumerate(paragraphs, 1)})
     found = []
     for name, text in sites.items():
-        found += [f"{name}: '{match.group(0)}' reads as a commit hash" for match in SHA.finditer(text)]
+        found += [f"{name}: '{match.group(0)}' reads as a commit hash" for match in tool.SHA.finditer(text)]
         if VERSION_TOKEN in text:
             found.append(f"{name}: {VERSION_TOKEN} is filled with a commit at adoption")
     assert not found, "status sites name no commit:\n" + "\n".join(found)
@@ -1319,6 +1628,42 @@ def test_codex_gate_script_ships_executable():
     interpreter of the Python tools, so the starter's copy keeps its executable bit."""
     assert GATE.is_file(), "tools/codex_gate.sh is missing"
     assert os.access(GATE, os.X_OK), "tools/codex_gate.sh is not executable"
+
+
+def test_no_file_of_the_starter_runs_the_gate_launcher_through_an_interpreter():
+    """The launcher is a script run directly (AGENTS.md, process.md, the gate runbook): no file of the starter, a boot
+    file among them, tells a reader to run `tools/codex_gate.sh` under `{{INTERPRETER}}`, a Python or a shell, as the
+    document check and the other tools are run."""
+    found = []
+    for path in text_files(STARTER):
+        text = path.read_text(encoding="utf-8")
+        found += [
+            f"{relative(path)}:{line_of(text, match.start())}: '{' '.join(match.group(0).split())}'"
+            for match in INTERPRETED_GATE.finditer(text)
+        ]
+    assert not found, "the gate launcher run through an interpreter, which it is not:\n" + "\n".join(found)
+    read = {path.relative_to(STARTER).as_posix() for path in text_files(STARTER)}
+    assert set(BOOT_FILES) <= read, "a boot file was not read"
+
+
+def test_the_interpreted_launcher_pattern_reads_what_it_names():
+    for run in [
+        "{{INTERPRETER}} tools/codex_gate.sh FOCUS",
+        "`{{INTERPRETER}} -I tools/codex_gate.sh FOCUS`",
+        "python3 -I ./tools/codex_gate.sh focus.txt",
+        "python tools/codex_gate.sh",
+        "bash tools/codex_gate.sh FOCUS",
+        "sh codex_gate.sh",
+        "{{INTERPRETER}}\n  -I\n  tools/codex_gate.sh",
+    ]:
+        assert INTERPRETED_GATE.search(run), run
+    for direct in [
+        "tools/codex_gate.sh FOCUS_FILE --base main",
+        "The launcher, [tools/codex_gate.sh](tools/codex_gate.sh), is a bash script run directly.",
+        "{{INTERPRETER}} -I tools/doc_budgets.py check, then tools/codex_gate.sh FOCUS",
+        "python3 -I tools/lit.py; the gate: `tools/codex_gate.sh`",
+    ]:
+        assert not INTERPRETED_GATE.search(direct), direct
 
 
 def test_runbooks_cite_the_table_not_restate_it():
@@ -1455,6 +1800,53 @@ def test_adopting_names_every_file_that_holds_the_version_token():
     assert named == holding, f"the row names {sorted(named)}; the token stands in {sorted(holding)}"
 
 
+def test_adopting_names_every_file_that_holds_each_placeholder():
+    """Each row of the placeholder table says where its token stands, and the files it says are the files of the starter
+    that hold the token and no other (`placeholder_site_problems`): a file named as a code span, or by the words
+    PLACEHOLDER_PROSE_SITES lists for the few the row gives by what they are. An adopter fills a token at the sites its
+    row names, so a site the row lacks would keep its token."""
+    problems = placeholder_site_problems(ADOPTING.read_text(encoding="utf-8"), STARTER)
+    assert not problems, "the placeholder table against the files that hold each token:\n" + "\n".join(problems)
+
+
+def test_the_placeholder_table_check_catches_what_it_names(tmp_path):
+    """A table whose rows match the files passes; a file the row omits, a file it names that holds nothing, a prose word
+    the row lost, a row with no 'Stands in' and a placeholder with no row are each reported."""
+    table = "\n".join(
+        [
+            "### The placeholders",
+            "",
+            "| Placeholder | Meaning | Example |",
+            "|---|---|---|",
+            "| `{{PROJECT}}` | The name. Stands in `README.md`, `docs/a.md` and the roadmap. Filled in step 2. | `x` |",
+            "| `{{OWNER}}` | Who. Stands in `docs/a.md`. Filled in step 2. | `y` |",
+        ]
+    )
+    for name, text in {
+        "README.md": "{{PROJECT}}",
+        "docs/a.md": "{{PROJECT}} {{OWNER}}",
+        "docs/roadmap.md": "{{PROJECT}}",
+    }.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    prose = {"PROJECT": {"the roadmap": ("docs/roadmap.md",)}}
+    other_rows = [f"no row for {{{{{name}}}}}" for name in sorted(PLACEHOLDERS - {"PROJECT", "OWNER"})]
+    assert placeholder_site_problems(table, tmp_path, prose) == other_rows
+    omitted = table.replace("`README.md`, ", "")
+    assert "{{PROJECT}}: the row omits ['README.md'] and names [], which do not hold it" in placeholder_site_problems(
+        omitted, tmp_path, prose
+    )
+    extra = table.replace("`docs/a.md` and", "`docs/a.md`, `docs/b.md` and")
+    assert "{{PROJECT}}: the row omits [] and names ['docs/b.md'], which do not hold it" in placeholder_site_problems(
+        extra, tmp_path, prose
+    )
+    lost = table.replace("and the roadmap", "and the plan")
+    found = placeholder_site_problems(lost, tmp_path, prose)
+    assert "{{PROJECT}}: the row no longer says 'the roadmap'" in found
+    bare = table.replace("Stands in", "Appears in")
+    assert "{{OWNER}}: the row has no 'Stands in' sentence" in placeholder_site_problems(bare, tmp_path, prose)
+
+
 def test_setup_has_the_degrade_table():
     """SETUP.md ends with the table of what degrades without each piece, under the one heading DEGRADE_TABLE spells (the
     model-id check finds the rows where a model may stand by its id or its alias). The table has a header, a separator
@@ -1522,54 +1914,165 @@ def test_mechanics_pages_have_the_shape():
 def test_mechanics_index_links_every_page():
     """A mechanic is named as a link to its page, wherever the pack names it. The index has, for each mechanic of
     MECHANICS, a row whose first cell is [`name`](name.md); and neither the index nor a page names a mechanic in a code
-    span without linking it, since a name left as code points at nothing. That each page exists is
+    span without linking it, since a name left as code points at nothing. Each problem is told once: a row left as code
+    is that code span at its line, not also a row that is missing (`mechanics_link_problems`). That each page exists is
     test_mechanics_pages_have_the_shape's, and that a link reaches a file is
     test_relative_links_resolve_inside_the_pack's."""
-    firsts = [row[0] for row in table_rows(MECHANICS_INDEX.read_text(encoding="utf-8").splitlines())[2:]]
-    problems = []
-    for name in MECHANICS:
-        want = f"[`{name}`]({name}.md)"
-        if want not in firsts:
-            problems.append(f"the index has no row that opens with {want}")
-    for path in [MECHANICS_INDEX, *mechanics_pages()]:
-        text = path.read_text(encoding="utf-8")
-        for found in unlinked_mentions(text):
-            problems.append(f"{relative(path)}:{found}: a mechanic named as code and not linked")
+    pages = {relative(page): page.read_text(encoding="utf-8") for page in mechanics_pages()}
+    problems = mechanics_link_problems(MECHANICS_INDEX.read_text(encoding="utf-8"), pages)
     assert not problems, "the mechanics named against their pages:\n" + "\n".join(problems)
+
+
+def test_a_row_left_as_code_is_one_problem_in_the_index_check():
+    """Each fault of the index is told once: a first cell left as code or linked to another page is one line, at its
+    line; a missing row is one line; a name left as code in a page is one line."""
+    rows = [f"| [`{name}`]({name}.md) | One line (process.md §II). | first |" for name in MECHANICS]
+    index = "\n".join(["# Mechanics", "", "| Mechanic | One line | Path B |", "|---|---|---|", *rows, ""])
+    page = {"mechanics/x.md": "A page that names [`plans`](plans.md) and `design-docs`.\n"}
+    assert mechanics_link_problems(index, {}) == []
+    code = "a mechanic named as code and not linked"
+    assert mechanics_link_problems(index, page) == [f"mechanics/x.md:1: design-docs: {code}"]
+    as_code = index.replace("[`plans`](plans.md)", "`plans`")
+    row = 5 + MECHANICS.index("plans")
+    assert mechanics_link_problems(as_code, {}) == [f"mechanics/README.md:{row}: plans: {code}"]
+    wrong_target = index.replace("[`plans`](plans.md)", "[`plans`](other.md)")
+    assert len(mechanics_link_problems(wrong_target, {})) == 1
+    absent = index.replace(rows[MECHANICS.index("plans")] + "\n", "")
+    assert mechanics_link_problems(absent, {}) == ["the index has no row that opens with [`plans`](plans.md)"]
+
+
+def test_each_entering_later_step_finds_the_starters_sites():
+    """Every mechanics page ends its Grafting with the step 'Entering later', which names a `git grep` that finds the
+    starter's sites of the mechanic. Each pattern is run over the starter (`grep_matches`, which reads `git grep`'s
+    flags -n, -i and -E as `re` reads them) and must match at least one line, so that a page's pattern cannot go stale
+    when the starter's text moves."""
+    problems = []
+    for page in mechanics_pages():
+        try:
+            found = entering_later_problems(page.read_text(encoding="utf-8"), STARTER)
+        except ValueError as error:
+            problems.append(f"{relative(page)}: {error}")
+            continue
+        problems += [
+            f"{relative(page)}: `git grep` for '{pattern}' matches nothing under starter/"
+            for pattern, count in found
+            if count == 0
+        ]
+    assert not problems, "the 'Entering later' patterns against the starter:\n" + "\n".join(problems)
+
+
+def test_the_entering_later_reader_follows_git_grep(tmp_path):
+    """The step is read from its numbered line to the next step, its commands from their code spans; flags -n, -i and -E
+    are read, and any other flag, a path or a basic expression with operators is refused; matches are counted by line,
+    case folded only with -i; a pattern that matches nothing is reported with a count of 0."""
+    page = "\n".join(
+        [
+            "## Grafting",
+            "",
+            "1. **Take it.** Do.",
+            "2. **Entering later.** Until then stays out. `git grep -n -i -E 'Alpha|beta (one|two)'`",
+            "   finds the rest; and `git grep -n -i zzz` too, and `git grep -n -E \"c\\.d\"`.",
+            "3. **Another.** `git grep nothing-here`",
+        ]
+    )
+    assert entering_later_step(page) == (
+        "2. **Entering later.** Until then stays out. `git grep -n -i -E 'Alpha|beta (one|two)'` "
+        "finds the rest; and `git grep -n -i zzz` too, and `git grep -n -E \"c\\.d\"`."
+    )
+    assert entering_later_step("## Grafting\n\n1. **Take it.**\n") is None
+    commands = git_greps(entering_later_step(page))
+    assert [flags for flags, _ in commands] == [{"-n", "-i", "-E"}, {"-n", "-i"}, {"-n", "-E"}]
+    assert [pattern for _, pattern in commands] == ["Alpha|beta (one|two)", "zzz", "c\\.d"]
+    for refused in ["`git grep -w word`", "`git grep -n word docs/`", "`git grep -E`"]:
+        with pytest.raises(ValueError, match="is not git grep with"):
+            git_greps(refused)
+    with pytest.raises(ValueError, match="basic expression"):
+        grep_matches(set(), "a.b", tmp_path)
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "a.md").write_text("an ALPHA line\nbeta two\nbeta three\nc.d and cxd\n", encoding="utf-8")
+    (tmp_path / "blob.bin").write_bytes(b"\xff alpha")
+    counts = dict(entering_later_problems(page, tmp_path))
+    assert counts == {"Alpha|beta (one|two)": 2, "zzz": 0, "c\\.d": 1}
+    assert grep_matches({"-n", "-E"}, "alpha", tmp_path) == []
+    with pytest.raises(ValueError, match="no 'Entering later' step"):
+        entering_later_problems("## Grafting\n\n1. **Take it.**\n", tmp_path)
+    with pytest.raises(ValueError, match="no `git grep` command"):
+        entering_later_problems("## Grafting\n\n1. **Entering later.** Nothing here.\n", tmp_path)
 
 
 def test_setup_citations_name_core_sections_of_the_contract():
     """Every `§` in SETUP.md cites a core section of process.md (the runbooks and ADOPTING.md are cited in words), so
-    that a section renamed in the contract cannot leave the guide pointing at nothing."""
+    that a section renamed in the contract cannot leave the guide pointing at nothing; and what a citation says after
+    its comma, `§Model policy, Dispatch`, names a subsection of that section in process.md (`section_subsections`: a
+    `###` heading or a bolded run-in label such as `**Checkouts.**`, in either case spelling) or steps the section
+    numbers (`§II, stages 3 and 5`), so that a renamed subsection cannot either."""
     assert SETUP.is_file(), "SETUP.md is missing"
-    cited = section_citations(SETUP.read_text(encoding="utf-8"))
+    text = SETUP.read_text(encoding="utf-8")
+    cited = section_citations(text)
     assert cited, "SETUP.md cites no section of process.md with '§'"
     stray = sorted({name for name in cited if name not in core_section_names()})
     assert not stray, f"SETUP.md cites {stray}, which are no core sections of process.md"
+    problems = subsection_problems(text, PROCESS.read_text(encoding="utf-8"))
+    assert not problems, "SETUP.md cites a subsection that process.md lacks:\n" + "\n".join(problems)
+
+
+def run_make_check(host: Path, timeout: float) -> str:
+    """The output (both streams) of `make check` run in `host` as its CI runs it, which must exit 0. Skips the test when
+    `make` is not on the PATH, saying the pack's own tests need it; fails, with what the run had printed, when the run
+    outlasts `timeout` seconds or exits non-zero. The child gets this process's environment with bytecode writing off,
+    so that the run leaves nothing behind in the pack."""
+    make = shutil.which("make")
+    if make is None:
+        pytest.skip("the pack's own tests need `make` on the PATH: the example host's check is a make target")
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    try:
+        done = subprocess.run(
+            [make, "-C", str(host), "check"], capture_output=True, text=True, env=env, check=False, timeout=timeout
+        )
+    except subprocess.TimeoutExpired as error:
+        printed = "".join(
+            part.decode("utf-8", "replace") if isinstance(part, bytes) else part or ""
+            for part in (error.stdout, error.stderr)
+        )
+        pytest.fail(f"`make check` in the example host did not finish in {timeout:g} s:\n{printed}")
+    output = done.stdout + done.stderr
+    assert done.returncode == 0, f"`make check` in the example host exited {done.returncode}:\n{output}"
+    return output
 
 
 def test_host_fixture_checks_pass():
     """The example host's own check passes as its CI runs it: `make check` in the fixture's directory exits 0 and runs
-    its one test. unittest writes the count to stderr, so both streams are read. The directory is built from this file,
-    never from the working directory, since the pack's tests also run in a release clone, where there is no `pack/`. The
-    run leaves nothing behind in the pack, which the release tool requires of every test run: the child gets this
-    process's environment with bytecode writing off."""
-    assert shutil.which("make"), "make is not on the PATH, and the host's check is a make target"
-    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
-    done = subprocess.run(["make", "-C", str(HOST), "check"], capture_output=True, text=True, env=env, check=False)
-    output = done.stdout + done.stderr
-    assert done.returncode == 0, output
+    its one test, within HOST_CHECK_SECONDS. unittest writes the count to stderr, so both streams are read. The
+    directory is built from this file, never from the working directory, since the pack's tests also run in a release
+    clone, where there is no `pack/`. Without `make` on the PATH the test is skipped (`run_make_check`)."""
+    output = run_make_check(HOST, HOST_CHECK_SECONDS)
     assert "Ran 1 test" in output, output
 
 
-def test_host_fixture_has_its_conventions():
-    """The example host has its twelve files, each a regular file, and in them the conventions the fusion session must
-    reconcile with the starter's defaults: HOST_FILES gives each file's text (the commit subject and the squash merge,
-    the code owners' team, the CI events and command, the make recipe with its tab, the operations headings, the
-    handler's signature). The host knows nothing of the pack, so no file names it."""
+def test_the_host_check_skips_without_make_and_fails_on_a_run_that_never_ends(tmp_path, monkeypatch):
+    """Without `make` on the PATH the run is skipped with a message naming `make`; with it, a check that outlasts its
+    timeout fails with the time and what the run printed, and one that exits non-zero with its status."""
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
+    with pytest.raises(pytest.skip.Exception, match="need `make`"):
+        run_make_check(tmp_path, 1)
+    monkeypatch.undo()
+    if shutil.which("make") is None:
+        pytest.skip("the pack's own tests need `make` on the PATH")
+    (tmp_path / "Makefile").write_text("check:\n\t@echo started\n\t@sleep 2\n", encoding="utf-8")
+    with pytest.raises(pytest.fail.Exception, match=r"did not finish in 0\.5 s"):
+        run_make_check(tmp_path, 0.5)
+    (tmp_path / "Makefile").write_text("check:\n\t@echo boom >&2; exit 3\n", encoding="utf-8")
+    with pytest.raises(AssertionError, match=r"(?s)exited [1-9]\d*:.*boom"):
+        run_make_check(tmp_path, 30)
+
+
+def host_fixture_problems(host: Path) -> list[str]:
+    """What the example host at `host` lacks of what it exists to carry, one line each: a file of HOST_FILES that is
+    not a regular file or lacks its text, a file that names the pack, and a folder of the pack's layout (HOST_ABSENT)
+    that the host has, since the host is there to collide with the starter's layout and not to share it."""
     problems = []
     for name, markers in HOST_FILES.items():
-        path = HOST / name
+        path = host / name
         if path.is_symlink() or not path.is_file():
             problems.append(f"{name}: not a regular file")
             continue
@@ -1577,7 +2080,38 @@ def test_host_fixture_has_its_conventions():
         problems += [f"{name}: lacks {marker!r}" for marker in markers if marker not in text]
         if "quoin" in text.lower():
             problems.append(f"{name}: names the pack, which the host knows nothing of")
+    problems += [
+        f"{name}: the host has the pack's own folder, where its conventions must differ"
+        for name in HOST_ABSENT
+        if os.path.lexists(host / name)
+    ]
+    return problems
+
+
+def test_host_fixture_has_its_conventions():
+    """The example host has its twelve files, each a regular file, and in them the conventions the fusion session must
+    reconcile with the starter's defaults: HOST_FILES gives each file's text (the commit subject and the squash merge,
+    the code owners' team, the CI events and command, the make recipe with its tab, the operations headings, the
+    handler's signature). The host knows nothing of the pack, so no file names it; and it has none of the folders the
+    starter lays out (HOST_ABSENT: designs, reports and runbooks under docs/), which is the collision the fixture
+    stands for: its own conventions in their place."""
+    problems = host_fixture_problems(HOST)
     assert not problems, "the host fixture lacks what it exists to carry:\n" + "\n".join(problems)
+
+
+def test_the_host_fixture_check_catches_a_folder_of_the_packs_layout(tmp_path):
+    """Planted in a scratch copy of the host, each of the pack's folders is reported; the copy as it stands is not."""
+    host = tmp_path / "host"
+    shutil.copytree(HOST, host, ignore=shutil.ignore_patterns(*SKIPPED_DIRS))
+    assert host_fixture_problems(host) == []
+    for name in HOST_ABSENT:
+        (host / name).mkdir(parents=True)
+        (host / name / ".gitkeep").write_text("", encoding="utf-8")
+        found = host_fixture_problems(host)
+        assert found == [f"{name}: the host has the pack's own folder, where its conventions must differ"]
+        shutil.rmtree(host / name)
+    (host / "docs" / "designs").write_text("a file in the folder's place\n", encoding="utf-8")
+    assert len(host_fixture_problems(host)) == 1
 
 
 # The checks above are only as good as the helpers they stand on, so these show the helpers reading what they should.
@@ -1605,6 +2139,36 @@ def test_markdown_links_read_outside_fences_and_code_spans():
         (8, "#here"),
         (10, "six.md"),
     ]
+
+
+def test_fill_comment_check_names_the_condition_and_skips_fences():
+    """Each planted malformed comment is reported with the condition that failed and the grammar; a well-formed one is
+    not, and neither is a documented example inside a fence."""
+    good = "A line <!-- fill: the goal; two or three lines --> and more."
+    assert fill_comment_faults(good) == []
+    planted = {
+        "wrong spelling": ("<!--fill: what; rule -->", "does not open with '<!-- fill: '"),
+        "wrong case": ("<!-- Fill: what; rule -->", "does not open with '<!-- fill: '"),
+        "not closed": ("<!-- fill: what; rule", "is not closed by ' -->'"),
+        "a '>' inside": ("<!-- fill: <what>; <rule> -->", "or holds a '>' before it"),
+        "no semicolon": ("<!-- fill: what, the rule -->", "has no ';'"),
+    }
+    for what, (line, expected) in planted.items():
+        faults = fill_comment_faults(line)
+        assert len(faults) == 1 and expected in faults[0] and FILL_GRAMMAR in faults[0], (what, faults)
+    text = "\n".join(["```", "<!-- fill: <what>; <rule> -->", "```", good, "<!-- fill: no rule -->"])
+    assert fill_comment_problems(text) == [
+        f"line 5: has no ';' between what is filled and the rule it follows, as {FILL_GRAMMAR}: <!-- fill: no rule -->"
+    ]
+
+
+def test_an_unclosed_fence_is_found_at_its_opening_line():
+    assert open_fence_line("no fence\n```\ncode\n```\ntext\n") is None
+    assert open_fence_line("text\n```\ncode\n") == 2
+    assert open_fence_line("~~~\na\n~~~\n```\nb\n") == 4
+    assert open_fence_line("```\n[a](x.md)\n") == 1
+    assert open_fence_line("    ```\nindented, not a fence\n") is None
+    assert open_fence_line("") is None
 
 
 def test_the_link_check_catches_an_escape_and_a_missing_target(tmp_path, monkeypatch):
@@ -1657,6 +2221,50 @@ def test_without_section_cuts_to_the_next_section_outside_fences():
     assert without_section(text, "## C") == "# T\n\n## A\n\nkeep\n\n## B\n\n```\n## not a heading\n```\n\ncut\n\n"
 
 
+def test_section_reader_reads_exact_and_prefix_headings_to_the_next_heading_of_its_level():
+    """`section_body` and `without_section` project one reader (`section_span`): a heading that reads exactly or, with
+    `prefix`, starts with the text; the end is the next heading of the same or a higher level; a heading in fenced code
+    opens and ends nothing; a deeper heading is part of the section."""
+    text = "\n".join(
+        [
+            "# T",
+            "```",
+            "## A fenced start",
+            "```",
+            "## A — and more",
+            "in A",
+            "### Deeper",
+            "in deeper",
+            "```",
+            "## a fenced end",
+            "```",
+            "## B",
+            "in B",
+        ]
+    )
+    assert section_body(text, "## A fenced start") == []
+    assert section_body(text, "## A", prefix=False) == []
+    assert section_body(text, "## A", prefix=True) == [
+        (6, "in A"),
+        (7, "### Deeper"),
+        (8, "in deeper"),
+        (9, "```"),
+        (10, "## a fenced end"),
+        (11, "```"),
+    ]
+    assert section_body(text, "### Deeper") == [(8, "in deeper"), (9, "```"), (10, "## a fenced end"), (11, "```")]
+    assert section_body(text, "## B") == [(13, "in B")]
+    assert without_section(text, "## B") == text[: text.index("## B")]
+    with pytest.raises(ValueError):
+        without_section(text, "## Absent")
+
+
+def test_atx_headings_skip_fenced_code():
+    lines = ["# T", "```", "# a comment, not a heading", "```", "## A", "~~~", "### also not", "~~~", "text", "### B"]
+    assert atx_headings(lines) == [(0, 1), (4, 2), (9, 3)]
+    assert [heading for heading, _ in heading_bodies(lines)] == ["## A", "### B"]
+
+
 def test_fenced_blocks_and_table_rows_read_what_they_should():
     lines = ["text", "```", "one", "| not | a row |", "```", "| a | b |", "~~~", "two", "~~~", "```", "open"]
     assert fenced_blocks(lines) == ["one\n| not | a row |", "two"]
@@ -1688,30 +2296,83 @@ def test_boot_file_readers_read_what_they_should():
             "- a fact",
         ]
     )
-    assert h1_block(text) == "Goal line.\n**Status (a day):** a state.\n**Next:** a session."
-    lines = section_lines(text, DIGEST)
+    tool = doc_budgets()
+    assert tool.h1_block(text) == "Goal line.\n**Status (a day):** a state.\n**Next:** a session."
+    lines = [line for _, line in section_body(text, DIGEST, prefix=True)]
     assert lines[0] == "- first (process.md §II, the stop; §Budgets)" and lines[-1] == "stray prose"
     assert "## not a heading" in lines and "- a fact" not in lines
-    assert section_lines(text, "## Absent") == []
-    assert top_level_bullets(lines) == [
+    assert section_body(text, "## Absent", prefix=True) == []
+    assert tool.top_level_bullets(text, DIGEST) == [
         "- first (process.md §II, the stop; §Budgets)\n  continued here (process.md §Model\n  policy)",
         "- second",
     ]
-    cited = [" ".join(match.group(1).split()) for match in SECTION_CITATION.finditer(text)]
-    assert cited == ["II", "Budgets", "Model policy"]
+    assert section_citations(text) == ["II", "Budgets", "Model policy"]
     assert {"II", "Model policy", "Small-change lane", "The seats"} <= core_section_names()
     assert not core_section_names() & {"Extension — measurement work", "measurement work"}
     roadmap = "# R\n**Status: one.**\n\n## A\n**Status: two**\nmore\n\n### B\ntext\n\n**Status: three.**\ntext\n"
-    assert status_paragraphs(roadmap) == ["**Status: one.**", "**Status: two**\nmore", "**Status: three.**\ntext"]
-    assert status_paragraphs("fill\n**Status: joined.**") == ["fill\n**Status: joined.**"]
-    assert status_paragraphs("Status: unbolded\n\n**Status ( not a marker\n") == []
+    assert tool.status_paragraphs(roadmap) == ["**Status: one.**", "**Status: two**\nmore", "**Status: three.**\ntext"]
+    assert tool.status_paragraphs("fill\n**Status: joined.**") == ["fill\n**Status: joined.**"]
+    assert tool.status_paragraphs("Status: unbolded\n\n**Status ( not a marker\n") == []
 
 
 def test_the_sha_rule_reads_hashes_and_nothing_else():
-    for hashed in ["abc1234", "merged at 5e8f1a2.", "0123456789abcdef0123", "a defaced tree", "id 20300227"]:
-        assert SHA.search(hashed), hashed
-    for plain in ["2030-02-27 in PR #12", "a decade ago, a facade, 123456", "abc123 and ABCDEF0", "abcdefg1, v0.1.0"]:
-        assert not SHA.search(plain), plain
+    """What the status-site test reads as a commit hash is the document check's rule: seven to forty lower-case hex
+    digits as a word, with at least one letter and one digit, so that a seven-letter word spelled in a to f and a long
+    number are not hashes."""
+    sha = doc_budgets().SHA
+    for hashed in ["abc1234", "merged at 5e8f1a2.", "0123456789abcdef0123"]:
+        assert sha.search(hashed), hashed
+    plain_lines = [
+        "2030-02-27 in PR #12",
+        "a decade ago, a facade, 123456",
+        "abc123 and ABCDEF0",
+        "abcdefg1, v0.1.0",
+        "a defaced tree",
+        "id 20300227",
+    ]
+    for plain in plain_lines:
+        assert not sha.search(plain), plain
+
+
+def test_subsection_citations_are_held_to_the_sections_they_cite():
+    """A citation's second part is read, and held to the cited section's subsections: planted in a small process.md, a
+    `###` heading, a run-in label, a bullet's and a numbered step's label and a stage locator pass in either case
+    spelling; an absent subsection, an absent stage and a subsection of another section are each reported."""
+    process = "\n".join(
+        [
+            "## Model policy",
+            "### The binding table",
+            "text",
+            "**Records.** Rulings.",
+            "- **Waiting on a job.** Wait.",
+            "## Session types",
+            "### II. The loop — one item, two sessions",
+            "**Checkouts.** Worktrees.",
+            "3. **Design doc.** Write it.",
+            "4. **Review.** Gate it.",
+            "### III. Survey session",
+            "**Triggers:** when.",
+        ]
+    )
+    assert section_subsections(process, "Model policy") == ({"binding table", "records", "waiting on a job"}, set())
+    assert section_subsections(process, "II") == ({"checkouts", "design doc", "review"}, {3, 4})
+    assert section_subsections(process, "Extension — measurement work") == (set(), set())
+    good = (
+        "(§Model policy, the binding table; §Model policy, Records; §II, Checkouts;"
+        " §II, stages 3 and 4; §II, stage 3)"
+    )
+    assert subsection_problems(good, process) == []
+    assert subsection_problems("§Model policy and nothing after; §Imaginary, Records", process) == []
+    planted = (
+        "(§Model policy, Dispatch; §II, Records; §II, stages 3 and 5;"
+        " §Model policy,\nThe\nbinding   table; §III, Checkouts)"
+    )
+    assert subsection_problems(planted, process) == [
+        "§Model policy, Dispatch: no subsection of that name under the section",
+        "§II, Records: no subsection of that name under the section",
+        "§II, stages 3 and 5: the section has no step [5]",
+        "§III, Checkouts: no subsection of that name under the section",
+    ]
 
 
 def test_section_citations_read_prose_cells_and_fences():

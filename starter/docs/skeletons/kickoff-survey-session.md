@@ -35,3 +35,7 @@ Revise the standing sections of `docs/reports/literature-review.md` in place, an
 ## The PR
 
 Land the findings through the usual PR gate, reporting to the owner in layers (process.md §III; §II, stage 7).
+
+## Asking the owner
+
+Ask the owner only what only the owner can answer, batched as structured questions; trivia gets a default and a recorded ruling; record the owner's rulings in the owner's words and your own as yours (process.md §II).

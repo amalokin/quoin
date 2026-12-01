@@ -16,6 +16,10 @@ before any work. Without the tool, `git worktree add --no-track -b <branch> <pat
 when no peer session is in it (`ListAgents`, `lsof -d cwd`): `--no-track`, since git's hint for a branch that tracks
 `origin/main` is a push to `main`. Inspect the shared checkout only after leaving the worktree.
 
+Claude Code reads the subagent types (`.claude/agents/`) of the directory a session was launched in, so a session
+launched in the main checkout runs a seat on the charter the main checkout holds, not the worktree branch's; launch
+the session in the worktree when the branch changes a charter the session will dispatch.
+
 ## 2. The environment
 
 A worktree has no environment of its own. The rule is [process.md](../process.md) §II, Checkouts: a worktree's checks
@@ -29,15 +33,15 @@ run its own source, with dependencies and built artefacts compatible with that r
   so that `git diff <that revision> -- <the artefact's sources>` prints nothing, or the artefact is rebuilt in the
   worktree.
 
-**Otherwise the worktree gets an isolated environment of its own,** installed from its own manifests and lockfiles. An
-install into the main checkout's environment is the owner's (Checkouts), and is never made while a live process runs
-from it.
-
 The revision is the one recorded when the owner installed the environment; a revision that nobody recorded cannot be
 diffed against, so the worktree gets an environment of its own. A host with no manifest, lockfile or built artefact has
 nothing to diff and no revision to record: its worktrees reuse the main checkout's environment by absolute path.
 
 <!-- fill: where this host records the revision its main checkout's environment was built from, and the sources of each built artefact the checks import; the rule is one line each, updated by whoever installs or rebuilds -->
+
+**Otherwise the worktree gets an isolated environment of its own,** installed from its own manifests and lockfiles. An
+install into the main checkout's environment is the owner's (Checkouts), and is never made while a live process runs
+from it.
 
 **A worked example, Python.** Reuse runs the main checkout's interpreter by absolute path from the worktree root, in
 module mode, with bytecode writing off so that the run leaves nothing in the main checkout's environment:
