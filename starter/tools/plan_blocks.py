@@ -1,10 +1,11 @@
+#!/usr/bin/env python3
 """Parse, apply, check, regenerate and verify a plan's file blocks.
 
 The practice is the plan-overlay extension of ``docs/process.md``. A plan carries its
-code as file blocks: a marker line ``**File: `path`** (whole file)`` or
-``**File: `path`** (unified diff against `main`)``, a blank line, then a fenced block
-of three or more backticks (a markdown file that itself holds fences takes a longer
-fence). Tasks are ``### Task N`` headings; ``N`` may be dotted (``Task 1.3``).
+code as file blocks: a marker line ``**File: `path`** (whole file)`` or ``**File:
+`path`** (unified diff against `main`)``, a blank line, then a fenced block of three or
+more backticks (a markdown file that itself holds fences takes a longer fence). Tasks
+are ``### Task N`` headings; ``N`` may be dotted (``Task 1.3``).
 
 Usage, from the repository root::
 
@@ -24,29 +25,33 @@ provides, and checks the names of a package's ``from`` imports (``cmd_imports``)
 import's first name is the repository's when the working directory holds a directory or
 a ``.py`` file of that name, or a block of the plan, of any task, has a path whose first
 part is that name or that name plus ``.py``; an import of any other package is left
-unchecked. One rule says what provides a module, whatever kind of package holds it: a
-``.py`` file, or any file under its directory (an ``__init__.py`` is one), in the tree
-or in a block landed by then; a directory without ``__init__.py`` is a namespace
-package. Each prefix of a dotted import resolves as Python resolves it within a
-directory, a package with an ``__init__.py`` first, then a module file, then a
-namespace directory (PEP 420), and an import through a module file is not provided,
-since a module is no package. A name n of ``from X import n`` is provided when the
-module ``X.n`` is, or when ``X/__init__.py`` is provided and n is a whole word of its
-text; the names of a module file are not checked. ``regen`` refills every
-block from OVERLAY — a whole file copied, a diff computed by ``diff -u`` between the
-WORKTREE and OVERLAY copies with ``a/``-``b/`` headers — and strips trailing
-whitespace as the pre-commit hook would; ``verify`` extracts the blocks, applies
-them to a fresh copy of WORKTREE under SCRATCH and compares every touched path with
-OVERLAY byte for byte. Exit status 0 when every check passes, 1 otherwise; a task with
-no blocks fails ``check`` and ``extract``. Exit status 2, with nothing written: a block
-path outside the tree — absolute, or with a ``..`` part (``parse`` raises
-``PlanError``) — for every command; and for ``verify``, resolving the three paths
-first and before it deletes anything, a SCRATCH/tree that is or holds WORKTREE or
-OVERLAY, or a SCRATCH that is or lies inside either, by spelling or by filesystem
-identity (device and inode, so a case alias or a link counts), a SCRATCH/tree that is
-a link, or an input that is not a directory. ``patch`` runs with its stdin closed, so
-a prompt cannot hang a check, and ``verify`` removes a link planted at
-SCRATCH/the.diff before each write instead of writing through it.
+unchecked. A ``src/`` layout's packages are not top-level, so their imports are left
+unchecked, though ``imports`` still prints ``imports checked`` and exits 0; a top-level
+directory that shares an outside package's name (``venv/``, ``types/``) makes that
+package's imports read as the repository's, and the names and submodules the directory
+does not hold show as a false NOT FOUND. One rule says what provides a module, whatever
+kind of package holds it: a ``.py`` file, or any file under its directory (an
+``__init__.py`` is one), in the tree or in a block landed by then; a directory without
+``__init__.py`` is a namespace package. Each prefix of a dotted import resolves as
+Python resolves it within a directory, a package with an ``__init__.py`` first, then a
+module file, then a namespace directory (PEP 420), and an import through a module file
+is not provided, since a module is no package. A name n of ``from X import n`` is
+provided when the module ``X.n`` is, or when ``X/__init__.py`` is provided and n is a
+whole word of its text; the names of a module file are not checked. ``regen`` refills
+every block from OVERLAY — a whole file copied, a diff computed by ``diff -u`` between
+the WORKTREE and OVERLAY copies with ``a/``-``b/`` headers — and strips trailing
+whitespace as the pre-commit hook would; ``verify`` extracts the blocks, applies them to
+a fresh copy of WORKTREE under SCRATCH and compares every touched path with OVERLAY byte
+for byte. Exit status 0 when every check passes, 1 otherwise; a task with no blocks
+fails ``check`` and ``extract``. Exit status 2, with nothing written: a block path
+outside the tree — absolute, or with a ``..`` part (``parse`` raises ``PlanError``) —
+for every command; and for ``verify``, resolving the three paths first and before it
+deletes anything, a SCRATCH/tree that is or holds WORKTREE or OVERLAY, or a SCRATCH that
+is or lies inside either, by spelling or by filesystem identity (device and inode, so a
+case alias or a link counts), a SCRATCH/tree that is a link, or an input that is not a
+directory. ``patch`` runs with its stdin closed, so a prompt cannot hang a check, and
+``verify`` removes a link planted at SCRATCH/the.diff before each write instead of
+writing through it.
 """
 
 from __future__ import annotations
@@ -315,7 +320,12 @@ def repository_packages(blocks: list[Block]) -> set[str]:
     A name is the repository's when the working directory holds a directory or a
     ``.py`` file of that name, or when any block, of any task, has a path whose first
     part is that name or that name plus ``.py``. A name that is not a Python
-    identifier, and an ``EXCLUDES`` entry, never counts.
+    identifier, and an ``EXCLUDES`` entry, never counts. Two consequences: a ``src/``
+    layout's packages are not top-level, so their imports are left unchecked while
+    ``imports`` still prints that it checked and exits 0; and a top-level directory
+    that shares an outside package's name (``venv/``, ``types/``) makes that package's
+    imports read as the repository's, so the names and submodules the directory does
+    not hold show as a false NOT FOUND.
     """
     names: set[str] = set()
     for entry in Path(".").iterdir():
@@ -324,8 +334,9 @@ def repository_packages(blocks: list[Block]) -> set[str]:
         elif entry.suffix == ".py" and entry.is_file():
             names.add(entry.stem)
     for block in blocks:
-        for part in PurePosixPath(block.path).parts[:1]:
-            names.add(part.removesuffix(".py"))
+        parts = PurePosixPath(block.path).parts
+        if parts:
+            names.add(parts[0].removesuffix(".py"))
     return {name for name in names if name.isidentifier() and name not in EXCLUDES}
 
 

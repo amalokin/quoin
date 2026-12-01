@@ -18,7 +18,7 @@ Cut `docs/‹slug›-plan` from `origin/main` (process.md §II, stage 2).
 
 ## Design and plan
 
-If the design doc is missing or still directional, check the survey triggers first (process.md §III, Triggers), stopping to surface one that fires, since a survey session then runs first; then run the ideation pass, laying the doc out as `docs/skeletons/design.md`. Then write the plan in `docs/plans/` with `superpowers:writing-plans`, laid out as `docs/skeletons/plan.md`, every number carrying its source and every plan ruling numbered and mirrored into the design's decision log (process.md §I; §II, stage 3).
+If the design doc is missing or still directional, check the survey triggers first (process.md §III, Triggers), stopping to surface one that fires, since a survey session then runs first; then run the ideation pass, laying the doc out as `docs/skeletons/design.md`. Then write the plan in `docs/plans/` with `superpowers:writing-plans`, laid out as `docs/skeletons/plan.md`, every number carrying its source, every anchor and acceptance criterion written to the criterion test and every plan ruling numbered and mirrored into the design's decision log (process.md §Purpose and principles, Validation anchors; §I; §II, stage 3).
 
 ## Design review
 
@@ -34,8 +34,8 @@ Carry in it the plan with its row in `docs/plans/README.md`, the design doc with
 
 ## The planning PR's description
 
-Lay the description out as `docs/skeletons/pr-description.md`, listing the rulings made in the owner's place and the questions only the owner can answer (process.md §II, the hard stop).
+Lay the description out as `docs/skeletons/pr-description.md`, listing the rulings made in the owner's place, each rule of session conduct the plan adds among them and marked new, the questions only the owner can answer and the cost line, which is also copied into the design's decision log (process.md §II, the hard stop; §Model policy).
 
 ## Asking the owner
 
-Ask the owner only what only the owner can answer, batched as structured questions; trivia gets a default and a recorded ruling (process.md §II).
+Ask the owner only what only the owner can answer, batched as structured questions; trivia gets a default and a recorded ruling; record the owner's rulings in the owner's words and your own as yours (process.md §II).

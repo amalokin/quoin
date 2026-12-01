@@ -44,13 +44,13 @@
       "active": true
     },
     "docs/process.md": {
-      "baseline_words": 10327,
-      "target_words": 10500,
+      "baseline_words": 10844,
+      "target_words": 11250,
       "target_from": "adoption",
       "active": true
     },
     "AGENTS.md": {
-      "baseline_words": 1053,
+      "baseline_words": 1068,
       "target_words": 2000,
       "target_from": "adoption",
       "active": true

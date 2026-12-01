@@ -13,7 +13,9 @@ about that. Three rules keep a design usable by a fresh session. Its header is b
 because one design had grown so long that planning from it needed only a few thousand of its words. Its log is
 append-only, because code, tests and plans cite rows by id, date and title, and an edited or renumbered row breaks every
 citation. And its open items sit in its active obligations, because a minor parked only in a local ledger is lost to the
-next session (process.md §I, the house shape of a design doc; §II, stage 7).
+next session (process.md §I, the house shape of a design doc; §II, stage 7). And once the anchor has run, its result is
+given criterion by criterion, each passed, failed or not certified with its evidence, because a certification once
+claimed agreement across sites that nobody had checked one by one (process.md §I, the house shape of a design doc).
 
 ## Files
 

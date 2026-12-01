@@ -38,7 +38,7 @@ not a request for the default.
 
 | Variable | Default | What it names |
 |---|---|---|
-| `LIT_PROJECT` | the repository's directory name — the main working tree's, from any worktree of it | the project: the User-Agent's product and the `<project>` below; set it where the directory is not named after the project |
+| `LIT_PROJECT` | the repository's directory name — the main checkout's, from any worktree of it; a bare repository kept in a directory such as `.bare` (one worktree per branch beside it) is named after that directory, `.bare`, for every worktree, so such a layout sets `LIT_PROJECT` | the project: the User-Agent's product and the `<project>` below; set it where the directory is not named after the project |
 | `LIT_PAPERS_DIR` | `docs/papers` | the papers directory (`--papers`) |
 | `LIT_REVIEW` | `docs/reports/literature-review.md` | the survey document, whose §6 is the index (`--review`) |
 | `LIT_REQUESTS` | `REQUESTS.md` in the papers directory | the queue (`--requests`) |

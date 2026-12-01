@@ -7,8 +7,8 @@ the way of working is adopted from quoin; nothing of the project is built yet. P
 [docs/roadmap.md](docs/roadmap.md).
 <!-- fill: what is merged, in flight and open, with "PR #N" and the PR's own date; no figure, no commit hash, no merge date and no branch name (process.md §II stage 7) -->
 
-**Next:** the first ideation session, a planning-class session that writes the first item's design doc; the queue is
-the roadmap's [Now and next](docs/roadmap.md#now-and-next).
+**Next:** the first ideation session, a planning-class session that writes the first item's design doc and its plan,
+ending at the planning PR; the queue is the roadmap's [Now and next](docs/roadmap.md#now-and-next).
 
 ## Doc map — read before reinventing anything
 

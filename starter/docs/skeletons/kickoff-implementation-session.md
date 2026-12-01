@@ -22,7 +22,7 @@ Then cut `feature/‹slug›` from `origin/main` (process.md §II, Implementatio
 
 ## Implement (stage 5)
 
-Implement the plan with `superpowers:subagent-driven-development` and TDD, the fast suite and the checks `AGENTS.md` names green throughout, one subagent at a time unless the owner names a fan-out; check a subagent's report before acting on it, and stop and flag work the plan does not cover (process.md §II, stage 5; §Model policy, Dispatch).
+Implement the plan with `superpowers:subagent-driven-development` and TDD, the fast suite and the checks `AGENTS.md` names green throughout, one subagent at a time unless the owner names a fan-out; check a subagent's report before acting on it, rule each concern it raises before the work goes on, and stop and flag work the plan does not cover (process.md §II, stage 5; §Model policy, Dispatch).
 
 ## The SDD ledger
 
@@ -34,11 +34,11 @@ Call `counsel` whenever a counsel trigger fires and `reviewer` at stage 6, each 
 
 ## Final review (stage 6)
 
-With every change committed, stage 7's records below included but for the gate's and the seats' decision-log rows, the open items the whole-branch review's triage defers and the PR number, run the final adversarial gate against `origin/main`, then the reviewer seat and the second whole-branch review one after the other on the same package, neither shown the other's report until both return, and apply their findings in one fix wave that follows the gate transitions (process.md §II, stages 6 and 7; §Adversarial review protocol).
+With every change committed, stage 7's records below included but for the gate's, the seats' and the cost line's decision-log rows, the open items the whole-branch review's triage defers and the PR number, run the final adversarial gate against `origin/main`, then the reviewer seat and the second whole-branch review one after the other on the same package, neither shown the other's report until both return, and apply their findings in one fix wave that follows the gate transitions (process.md §II, stages 6 and 7; §Adversarial review protocol).
 
 ## The PR (stage 7)
 
-Before the final review, write stage 7's records: replace, never append to, the roadmap's status paragraph, the design header's status and CLAUDE.md's Status, update the design's Active obligations, link the report on the roadmap entry's Design line beside the plan's, and record what the merge hands on in the report's open items, the report laid out as `docs/skeletons/report.md`; after the review, add the gate's rows and the seat log to the design's decision log and the minors its triage defers to the report's open items, cut the PR for the owner's review, its description laid out as `docs/skeletons/pr-description.md`, and write the PR's number by one more commit at the status sites, in the plans index's PR cell and in the plan's and the report's banners (process.md §II, stages 6 and 7).
+Before the final review, write stage 7's records: replace, never append to, the roadmap's status paragraph, the design header's status and CLAUDE.md's Status, update the design's Active obligations, link the report on the roadmap entry's Design line beside the plan's, and record what the merge hands on in the report's open items, the report laid out as `docs/skeletons/report.md`, the anchor's result in it criterion by criterion; after the review, add the gate's rows and the seat log to the design's decision log and the minors its triage defers to the report's open items, cut the PR for the owner's review, its description laid out as `docs/skeletons/pr-description.md` with the cost line, which is copied into the design's decision log, and write the PR's number by one more commit at the status sites, in the plans index's PR cell and in the plan's and the report's banners (process.md §II, stages 6 and 7; §Model policy).
 
 ## Post-merge (stage 8)
 
@@ -46,4 +46,4 @@ After the merge, confirm the merge as stage 8 says (the merge method's row), cop
 
 ## Asking the owner
 
-Ask the owner only what only the owner can answer, batched as structured questions; trivia gets a default and a recorded ruling (process.md §II).
+Ask the owner only what only the owner can answer, batched as structured questions; trivia gets a default and a recorded ruling; record the owner's rulings in the owner's words and your own as yours (process.md §II).

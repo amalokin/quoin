@@ -10,16 +10,17 @@ names): each budgeted file to its baseline until its ``active`` flag is set, the
 total, or to its item caps and the total of the rest outside the items; the boot path's
 total, a coarse alarm; CLAUDE.md's H1 block; the roadmap's status rules over the
 sections whose items are entries; each design header to its baseline plus the allowance
-until its row is active, then to the header budget; every docs/designs/*-design.md to a
-row of ``design_headers``, and every row to a design; the line limit over the budgeted
-files and the active headers; no commit SHA at a status site, and no site emptied; no id
-that a design's Active obligations cite found only in its companion log; and every
-relative link in CLAUDE.md, AGENTS.md, README.md, the seat charters and docs/ resolving,
+until its row is active, then to the header budget; every design in the designs folder
+(``DESIGNS``) to a row of ``design_headers``, and every row to a design; the line limit
+over the budgeted files and the active headers; no commit SHA at a status site, and no
+site emptied; no id that a design's Active obligations cite found only in its companion
+log; and every relative link in CLAUDE.md, AGENTS.md, README.md, the seat charters and
+docs/ resolving, its ``#fragment`` to a heading or an HTML anchor of its Markdown file,
 but in the dated plans and handoffs, whose dead links are held to the pin
 ``record_dead_links``: a new one fails, and so does a pinned one that no longer dies.
 Each problem is printed on stdout as ``<path>: <message>``, a problem of no one file at
 the budgets file, and the count on stderr.
-With no design yet (no docs/designs/*-design.md, no design_headers row), no design header need be held.
+With no design yet (none in the designs folder, no design_headers row), no design header need be held.
 Exit status: 0 no problem, 1 at least one, 2 the budgets file missing or malformed, or a
 file that cannot be read.
 
@@ -58,12 +59,19 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 FENCES = ("```", "~~~")
 HEADING = re.compile(r"#{1,6}\s")
 CODE_SPAN = re.compile(r"`[^`]*`")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
-EXTERNAL = ("http://", "https://", "mailto:", "#")
+EXTERNAL = ("http://", "https://", "mailto:")
+# a heading line (up to three spaces in, a closing run of hashes dropped) and the pieces
+# of its text that GitHub's anchor drops or reads as their text
+HEADING_LINE = re.compile(r" {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
+LINK_TEXT = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+NOT_IN_ANCHOR = re.compile(r"[^\w\- ]")
+HTML_ANCHOR = re.compile(r"""<a\s[^>]*?\b(?:id|name)\s*=\s*["']([^"']+)["']""", re.I)
 
 # The series ids (the id registry's): a hyphenated chain — a head of one to four
 # letters or digits starting with a capital, an optional letters-only part, then one
@@ -359,7 +367,7 @@ def long_lines(text: str, limit: int) -> list[int]:
 def relative_links(text: str) -> list[str]:
     """Return the targets of ``[…](target)`` links outside fenced code and code spans.
 
-    External and ``#…`` targets are skipped.
+    External targets are skipped; a ``#fragment``, alone or after a path, is kept.
     """
     links: list[str] = []
     fenced = False
@@ -477,19 +485,63 @@ def markdown_files(root: Path) -> list[Path]:
     ]
 
 
+def heading_anchor(heading: str) -> str:
+    """Return the anchor GitHub gives a heading's text, before any ``-1`` for a repeat.
+
+    Its code spans' backticks go, a link reads as its text, the rest is lower-cased,
+    anything but a letter, a digit, a space, a hyphen or an underscore goes, and each
+    space becomes a hyphen.
+    """
+    text = LINK_TEXT.sub(r"\1", heading).replace("`", "").lower()
+    return NOT_IN_ANCHOR.sub("", text).replace(" ", "-")
+
+
+def anchors(text: str) -> set[str]:
+    """Return the anchors of a Markdown text: its headings' and its HTML ones.
+
+    Outside fenced code and code spans: the anchor of each heading, a repeat of one
+    getting ``-1``, ``-2``, … in order, and each ``<a id="…">`` or ``<a name="…">``.
+    """
+    found: set[str] = set()
+    seen: Counter[str] = Counter()
+    fenced = False
+    for line in text.splitlines():
+        if line.startswith(FENCES):
+            fenced = not fenced
+        elif not fenced:
+            found.update(HTML_ANCHOR.findall(CODE_SPAN.sub("", line)))
+            heading = HEADING_LINE.match(line)
+            if heading:
+                base = heading_anchor(heading.group(1))
+                found.add(base if not seen[base] else f"{base}-{seen[base]}")
+                seen[base] += 1
+    return found
+
+
 def dead_links(root: Path, records: bool) -> list[tuple[str, str]]:
     """Return (file, link) of every relative link that resolves to nothing.
 
-    With ``records`` false the dated records are skipped (theirs are asserted against a
-    pin); with it true only the dated records are read.
+    A link's path must exist; its ``#fragment`` (percent-decoded; alone, it is the
+    link's own file) must be an anchor of the Markdown file it names, and is not
+    checked against a directory or another kind of file. With ``records`` false the
+    dated records are skipped (theirs are asserted against a pin); with it true only
+    the dated records are read.
     """
     dead: list[tuple[str, str]] = []
+    known: dict[Path, set[str]] = {}
     for path in markdown_files(root):
         if not path.is_file() or is_dated_record(path, root) != records:
             continue
         for link in relative_links(path.read_text(encoding="utf-8")):
-            if not (path.parent / link.split("#")[0]).exists():
+            target, _, fragment = link.partition("#")
+            file = path.parent / target if target else path
+            if not file.exists():
                 dead.append((str(path.relative_to(root)), link))
+            elif fragment and file.is_file() and file.suffix == ".md":
+                if file not in known:
+                    known[file] = anchors(file.read_text(encoding="utf-8"))
+                if unquote(fragment) not in known[file]:
+                    dead.append((str(path.relative_to(root)), link))
     return sorted(dead)
 
 
@@ -505,7 +557,7 @@ def obligations_only_in_companion_logs(root: Path) -> list[tuple[str, str]]:
     is skipped.
     """
     buried: list[tuple[str, str]] = []
-    for design in sorted((root / "docs" / "designs").glob("*-design.md")):
+    for design in sorted((root / DESIGNS).glob(DESIGN_GLOB)):
         text = design.read_text(encoding="utf-8")
         match = ACTIVE_OBLIGATIONS.search(text)
         if not match:
@@ -572,7 +624,7 @@ DEFAULTS: dict[str, Any] = {
                 "## Standing decisions": {"item": "top-level bullet", "max_words": 200},
             },
         },
-        "docs/process.md": {"target_words": 10500},
+        "docs/process.md": {"target_words": 11250},
         "AGENTS.md": {"target_words": 2000},
         "README.md": {"target_words": 700},
     },
@@ -732,7 +784,7 @@ class Reader:
 
 
 def designs_on_disk(root: Path) -> list[str]:
-    """Return the path, from the root, of every ``docs/designs/*-design.md``."""
+    """Return the path, from the root, of every design in the designs folder (``DESIGNS``)."""
     return sorted(
         path.relative_to(root).as_posix() for path in (root / DESIGNS).glob(DESIGN_GLOB)
     )
@@ -819,12 +871,12 @@ def pin_problems(
 def check_problems(
     root: Path, budgets: dict[str, Any], where: str
 ) -> tuple[list[tuple[str, str]], bool]:
-    """Return every problem of the repository at ``root`` as (path, message), by rule,
-    and whether the repository has no design yet.
+    """Return the problems of the repository at ``root`` and whether it has no design yet.
 
-    ``where`` is the budgets file's path, at which a problem of no one file is told. No
-    design yet — no ``docs/designs/*-design.md`` and no row in ``design_headers`` — is
-    the one case in which no design header need be held to the no-SHA rule.
+    Each problem is (path, message), by rule. ``where`` is the budgets file's path, at
+    which a problem of no one file is told. No design yet — none in the designs folder
+    (``DESIGNS``) and no row in ``design_headers`` — is the one case in which no design
+    header need be held to the no-SHA rule.
     """
     read = Reader(root)
     files: dict[str, dict[str, Any]] = budgets["files"]

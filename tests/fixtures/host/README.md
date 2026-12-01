@@ -2,11 +2,11 @@
 
 svc is a small request handler. Its one entry point, `svc.app.handle`, takes a request as a `dict` and returns the
 response as a `dict`; today it answers the health probe and returns a 404 for any other path. A server run by the
-platform team calls it, and svc has no dependencies of its own.
+platform team, the `svc` systemd unit on the application hosts, calls it, and svc has no dependencies of its own.
 
 ## Running the checks
 
-`make check` runs the unit tests. It needs Python 3.9 or later and nothing else installed. CI runs the same command on
+`make check` runs the unit tests. It needs Python 3.9 or later and `make`, and nothing else installed. CI runs the same command on
 every push and pull request, and a change merges only when it is green.
 
 ## Layout

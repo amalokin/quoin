@@ -2,9 +2,10 @@
 
 ## What
 
-The repository's claims are written so that someone who was not there can check them, and three things cheapest to fake
-have rules of their own: a quoted web page, a claim of test coverage and a judgment that needs the owner's eye
-(process.md §Purpose and principles, Evidence over vibes).
+The repository's claims are written so that someone who was not there can check them. Three things cheapest to fake have
+rules of their own, a quoted web page, a claim of test coverage and a judgment that needs the owner's eye, and a finding
+that contradicts what the item claims is never set aside on the ground that its gap is already on record (process.md
+§Purpose and principles, Evidence over vibes).
 
 ## Why
 
@@ -13,8 +14,11 @@ paraphrases presented as quotes, so a web source is quoted from the page itself.
 that still passed with the thing it guarded broken, so a coverage claim needs a mutation check. A wrong claim in the
 file every gate reads would mislead every review after it, so a number or a claim with no source is a defect before it
 is a matter of style. And the owner cannot judge a picture from the numbers behind it, so an anchor that needs the
-owner's eye ships a rendering. The plan's version of the rule, a formula with no observation behind it, is told on
-[`plans`](plans.md).
+owner's eye ships a rendering. A record of a gap shows that the gap is there, not that it is answered: a stamp missing
+from result files was deferred because the gap was documented elsewhere, and two later reviews raised it again. So where
+a finding contradicts what the item claims, that its gap is known is no ground for dismissing it or leaving it for
+later. A gap declared beside its criterion when the criterion was written is another matter, since the item never
+claimed it. The plan's version of the rule, a formula with no observation behind it, is told on [`plans`](plans.md).
 
 ## Files
 

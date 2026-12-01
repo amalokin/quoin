@@ -2,6 +2,71 @@
 
 One `## <version>` heading per release, newest first, each entry in the pack's own terms.
 
+## v0.3.0
+
+- `starter/docs/process.md`, the contract, takes six rules. Each is a sentence or a clause and no heading moves, so a
+  repository that took v0.2.0 can carry them across one by one. **The criterion test** (§Purpose and principles,
+  Validation anchors): an anchor, and each acceptance criterion a plan sets, is written so that a right result passes it
+  and a wrong one fails it, by six clauses; stage 4 has the design gate put the test to each, and the measurement
+  extension adds what a measurement gate reads at its edges and how often it fails a true result. **The result,
+  criterion by criterion** (§I, the house shape; stage 7): once an anchor has run, each criterion is passed, failed or
+  not certified, with its evidence. **A gap on record is not an answer** (§Purpose and principles, Evidence over vibes;
+  stage 5): a finding that contradicts what the item claims is not dismissed, or left for later, because its gap is
+  already known, recorded or disclosed, and a concern in a subagent's report is a finding the orchestrator rules before
+  the work goes on. **Whose words** (§II, the opening; §Model policy, Records): the owner's rulings are recorded in the
+  owner's words, a session's as the session's, and Records' list of the rulings made in the owner's place gains a
+  default taken under a blanket approval and, in a planning PR, each rule of session conduct the plan adds, marked
+  new. **The cost line** (§Model policy, Review of this policy; the hard stop and stages 6 and 7): the planning PR's
+  and the implementation PR's descriptions each say what the item's sessions cost, or that the cost was not read where
+  the tool cannot run; the sentence that no other site names a model now says that a record of what ran binds nothing.
+  **The chore PR** (§Small-change lane): a report's deferred minors may land in one PR of the lane, each closed by a
+  named check.
+- `starter/tools/session_cost.py`, new, with `starter/tests/tools/test_session_cost.py`: it reads the session
+  transcripts the harness keeps and prints the cost line — the harness's own total by model for a session that has
+  ended, and for one still running the main chain's tokens by model and the subagents' recorded tokens by model, lower
+  bounds; the line leaves out a model whose counts are all zero. Standard library only. It holds no price and names no
+  model, prints no message text, and exits non-zero on a file whose layout it does not know, on a subagent's own
+  transcript given as a session, on a file named twice and on a timestamp it cannot read as an instant.
+  `README.md`'s tree lists both files, and `AGENTS.md`, `ADOPTING.md` and `SETUP.md` name the tool among the Python
+  tools, SETUP's row of what degrades saying what a host without Python does.
+- The contract's budget: `process.md` holds 10,844 words, and its total is 11,250 where it was 10,500, in
+  `starter/docs/doc-budgets.json`, in the default that `tools/doc_budgets.py init` writes and in the pack's tests. A
+  repository that took v0.2.0 and carries the six rules across raises its own total by §Budgets' rule: a dated row in
+  its process log and the change to its JSON in the same pull request.
+- The starter's other files that change. Eight skeletons point at the rules: `design.md`, `plan.md`, `report.md` and
+  `gate-focus.md` name the criterion test and the result by criterion; `pr-description.md` gains a Cost section and
+  names what its rulings list holds; `reviewer-package.md` gains a section for the anchor's result; the planning and
+  implementation kickoffs carry the same duties in the sentences of their stages.
+  `.claude/agents/reviewer.md`: its Cover puts the criterion test to the plan's criteria and the anchor, refuses a
+  dismissal that rests on a gap being on record, and has a seventh item, the anchor answered criterion by criterion;
+  its Report lists the criteria, and its Gate mode says what waits at a design gate.
+- `starter/tools/doc_budgets.py`: the link check also holds a link's `#fragment`, alone or after a path, to a heading
+  of the Markdown file it names (the anchor spelled as GitHub spells it, a repeat numbered `-1`, `-2`) or to an HTML
+  anchor in it; §Budgets says so, and a repository that took v0.2.0 may meet dead fragments at its first `check`, a
+  dated record's pinned like its other dead links. The Active-obligations check finds designs where `DESIGNS` says, so
+  a layout choice rewrites two values (ADOPTING.md, the layout note). `docs/id-registry.md`: the R row's pattern reads
+  the R ids the check's grammar reads, and its notes say what an item's key may be.
+- Smaller corrections across the starter and the guides. process.md labels the advisory rule of the review protocol
+  **Advisory**, rebinds both session classes at adoption where a default is not offered, and wraps its long lines.
+  The pickup and survey kickoffs gain "Asking the owner"; `pr-description.md` says only a planning or an
+  implementation PR carries a cost line; the planning kickoff copies the line into the decision log. The starter's
+  roadmap and CLAUDE.md say the first session writes the plan too, ending at the planning PR. `worktree-sessions.md`
+  says a session reads the seat charters of the checkout it was launched in. ADOPTING.md says why `git grep` takes
+  `--untracked` and that a table row is exempt from the line limit; SETUP.md where the slash commands are listed and
+  that Claude Code's dispatch hold acts in auto mode; the research setup handoff closes three gaps (a second 429, an
+  antecedent, the worktree that an early escalation never added); `lit.py` and its runbook say "main checkout" and
+  what a `.bare` layout sets; `plan_blocks.py` says what its derived package set leaves unchecked. The pack's own
+  tests read the budget check's rules from the tool and gain checks of their own: fill comments outside code, no
+  fence left open, each placeholder row against the files, each "Entering later" `git grep` against the starter,
+  the host fixture's folders, and the citations' subsections; they need `make` for the host's check, which
+  `README.md` now says.
+- `mechanics/`: nine pages tell the rules where their mechanic meets them — `roadmap-as-the-spec`, `design-docs`,
+  `plans`, `evidence-rules`, `adversarial-gates`, `subagent-driven-development`, `working-with-the-owner`,
+  `the-small-change-lane` and `model-policy-and-seats` — and the index's line for the lane names the chore PR.
+- Three of these rules — the criterion test, the result criterion by criterion, and the rule that a gap on record is
+  not an answer — take their ideas from rdm (https://github.com/edpaget/rdm), an agentic methodology framework; the
+  words are the pack's own.
+
 ## v0.2.0
 
 - `mechanics/`, a page for each of the sixteen mechanics the index lists, every page in one shape: **What**, one

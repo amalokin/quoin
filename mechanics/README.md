@@ -4,7 +4,7 @@ quoin's way of working comes apart into sixteen mechanics, and a repository that
 at a time instead of taking the starter whole. The fusion session of [ADOPTING.md](../ADOPTING.md) reads this index
 along with the repository's own conventions and proposes which mechanics enter now and which later. Each mechanic has a
 page here in one shape: What, Why, Files (where it lives in [the starter](../starter/)), Depends on, Variants (the
-common alternatives, and the default) and Grafting (how to add it to an existing repository, in steps, the last of them
+default, and the common alternatives) and Grafting (how to add it to an existing repository, in steps, the last of them
 what stays out of the repository until the mechanic is taken). A page describes the mechanic; its rule is the
 contract's, [starter/docs/process.md](../starter/docs/process.md), at the section its row cites. The last column is
 where a fusion session usually begins: `first` is what it adopts at once in a service repository, the loop's backbone;
@@ -35,4 +35,4 @@ decide.
 | [`explainers`](explainers.md) | Basics-to-advanced write-ups of the methods a project uses, behind an index, so that a fresh session or a reviewer can ramp up (process.md §Doc taxonomy). | later |
 | [`working-with-the-owner`](working-with-the-owner.md) | Ask the owner only what only the owner can answer; reports lead with what is done, the results, the recommendations and the ask (process.md §II). | first |
 | [`evidence-rules`](evidence-rules.md) | Claims cite measurements, anchors or file and line; every number carries its source; a dismissed finding gets a ruling too (process.md §Purpose and principles). | first |
-| [`the-small-change-lane`](the-small-change-lane.md) | Typos, one-line bugs and doc corrections go branch, fix, pull request, with no design, plan or gates; a change that grows upgrades to the loop (process.md §Small-change lane). | first |
+| [`the-small-change-lane`](the-small-change-lane.md) | Typos, one-line bugs and doc corrections go branch, fix, pull request, with no design, plan or gates; a change that grows upgrades to the loop, and a report's deferred minors may land there in one chore PR (process.md §Small-change lane). | first |

@@ -13,7 +13,9 @@ observation behind it proved wrong, refuted by a trace of the real system at the
 plan carries its source, and a formula with none is marked unpinned, with the observation that would pin it (process.md
 §II, stage 3). The plan is also the implementation session's whole scope, and work it does not cover stops (process.md
 §II, stage 5): hence its numbered rulings with their cost if wrong, and its gate record named by link, since the
-record's rows move to the companion log when the wave closes.
+record's rows move to the companion log when the wave closes. A plan's acceptance criteria are written to the test an
+anchor is written to: one plan's acceptance leaned on a result that its own design had put out of reach, and what the
+next pull request certified had to be ruled again (process.md §Purpose and principles, Validation anchors).
 
 ## Files
 

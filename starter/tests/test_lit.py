@@ -987,6 +987,27 @@ def test_a_slot_stamp_in_the_future_costs_one_gap_not_its_distance(tmp_path):
     assert clock.sleeps == [1.1]
 
 
+def test_a_state_directory_that_cannot_be_made_leaves_the_spacing_to_the_process(
+    tmp_path,
+):
+    # The directory is made as the first spaced request takes its slot; when it
+    # cannot be (here a path under a regular file), the request is not refused and
+    # the spacing holds within this process alone, with nothing created.
+    blocker = tmp_path / "a-file"
+    blocker.write_text("not a directory", encoding="utf-8")
+    state = blocker / "state"
+    clock = FakeClock()
+    web = FakeWeb([("semanticscholar", ok({}))], clock=clock)
+    http = lit.Http("ua", opener=web, sleep=clock.sleep, clock=clock, state_dir=state)
+    for _ in range(2):
+        http.get("https://api.semanticscholar.org/graph/v1/paper/x", source="s2")
+    assert http.state_dir is None
+    assert not state.exists()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["a-file"]
+    gaps = [b - a for a, b in zip(web.times, web.times[1:])]
+    assert len(gaps) == 1 and gaps[0] >= 1.0
+
+
 @pytest.mark.skipif(not Path(PY).exists(), reason=f"no {PY}")
 def test_the_state_directory_is_made_only_for_a_request_it_spaces(tmp_path):
     # The spacing slots live in LIT_STATE, by default under the user's ~/.cache:

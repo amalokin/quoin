@@ -298,9 +298,12 @@ def test_long_lines_exempt_tables_and_fences() -> None:
 
 
 def test_relative_links_skip_code_and_external_targets() -> None:
-    """List relative link targets outside code spans, fences and external URLs."""
-    text = "[a](x.md) `[b](y.md)` [c](https://e) [d](#sec)\n```\n[e](z.md)\n```\n"
-    assert dc.relative_links(text) == ["x.md"]
+    """List link targets, fragments kept, outside code spans, fences and external URLs."""
+    text = (
+        "[a](x.md) `[b](y.md)` [c](https://e) [d](#sec) [f](x.md#h)\n"
+        "```\n[e](z.md)\n```\n"
+    )
+    assert dc.relative_links(text) == ["x.md", "#sec", "x.md#h"]
 
 
 def test_status_site_problems_pass_the_fixtures_and_skip_other_lines() -> None:
@@ -544,8 +547,25 @@ def test_obligations_only_in_companion_logs(tmp_path: Path) -> None:
     ]
 
 
+def test_the_obligations_check_finds_designs_where_designs_says(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Read the designs folder from ``DESIGNS`` and the glob from ``DESIGN_GLOB``."""
+    flat = tmp_path / "specs" / "flat"
+    flat.mkdir(parents=True)
+    (flat / "x-design.md").write_text(
+        "# X\n\n## Active obligations\n\n- F5 open.\n", encoding="utf-8"
+    )
+    (flat / "x-design-log.md").write_text("| 2030-05-20 | **F5** |\n", encoding="utf-8")
+    assert dc.obligations_only_in_companion_logs(tmp_path) == []
+    monkeypatch.setattr(dc, "DESIGNS", "specs/flat")
+    assert dc.obligations_only_in_companion_logs(tmp_path) == [("x-design.md", "F5")]
+    monkeypatch.setattr(dc, "DESIGN_GLOB", "*-spec.md")
+    assert dc.obligations_only_in_companion_logs(tmp_path) == []
+
+
 def test_dead_links_and_dated_records(tmp_path: Path) -> None:
-    """Resolve links relative to each file, anchors cut; keep dated records apart."""
+    """Resolve links relative to each file, fragments checked; keep dated records apart."""
     (tmp_path / "docs" / "plans").mkdir(parents=True)
     (tmp_path / "docs" / "handoffs").mkdir()
     for name in ("CLAUDE.md", "AGENTS.md", "README.md"):
@@ -554,7 +574,9 @@ def test_dead_links_and_dated_records(tmp_path: Path) -> None:
             "[bad](nope.md)\n",
             encoding="utf-8",
         )
-    (tmp_path / "docs" / "plans" / "README.md").write_text("index\n", encoding="utf-8")
+    (tmp_path / "docs" / "plans" / "README.md").write_text(
+        "# Part\n\nindex\n", encoding="utf-8"
+    )
     (tmp_path / "docs" / "handoffs" / "README.md").write_text(
         "index\n", encoding="utf-8"
     )
@@ -570,6 +592,88 @@ def test_dead_links_and_dated_records(tmp_path: Path) -> None:
     ]
     assert dc.dead_links(tmp_path, records=True) == [
         ("docs/plans/2030-01-01-x.md", "gone.md")
+    ]
+
+
+ANCHOR_TEXT = """\
+# Title
+## Same
+## Same
+## Same
+## The `tool` — its [own](target.md) words, 2nd!
+## Über Café_naïve
+### Trailing hashes ###
+```
+## Fenced
+```
+<a id="by-id"></a> and <a name='by-name'>x</a> and `<a id="in-code">`
+"""
+
+
+def test_anchors_follow_github_headings_and_html_anchors() -> None:
+    """Give a heading's anchor as GitHub does, a repeat -1, -2, and the explicit ones."""
+    assert dc.anchors(ANCHOR_TEXT) == {
+        "title",
+        "same",
+        "same-1",
+        "same-2",
+        "the-tool--its-own-words-2nd",
+        "über-café_naïve",
+        "trailing-hashes",
+        "by-id",
+        "by-name",
+    }
+
+
+def test_dead_links_check_a_fragment_against_the_headings_of_its_file(
+    tmp_path: Path,
+) -> None:
+    """Fail a link to a renamed heading; pass a matching one, a duplicate, an HTML id."""
+    (tmp_path / "docs" / "sub").mkdir(parents=True)
+    (tmp_path / "docs" / "target.md").write_text(ANCHOR_TEXT, encoding="utf-8")
+    (tmp_path / "docs" / "plain.txt").write_text("# no\n", encoding="utf-8")
+    (tmp_path / "CLAUDE.md").write_text(
+        "[ok](docs/target.md#same) [dup](docs/target.md#same-2) "
+        "[dash](docs/target.md#the-tool--its-own-words-2nd) "
+        "[uni](docs/target.md#%C3%BCber-caf%C3%A9_na%C3%AFve) "
+        "[id](docs/target.md#by-name) [dir](docs/sub#nothing) [txt](docs/plain.txt#x) "
+        "[empty](docs/target.md#) "
+        "[renamed](docs/target.md#old-name) [three](docs/target.md#same-3) "
+        "[fenced](docs/target.md#fenced) [case](docs/target.md#Title) "
+        "[gone](docs/nope.md#same)\n",
+        encoding="utf-8",
+    )
+    assert dc.dead_links(tmp_path, records=False) == [
+        ("CLAUDE.md", "docs/nope.md#same"),
+        ("CLAUDE.md", "docs/target.md#Title"),
+        ("CLAUDE.md", "docs/target.md#fenced"),
+        ("CLAUDE.md", "docs/target.md#old-name"),
+        ("CLAUDE.md", "docs/target.md#same-3"),
+    ]
+
+
+def test_dead_links_check_a_fragment_alone_against_its_own_file(
+    tmp_path: Path,
+) -> None:
+    """Read ``#fragment`` against the headings of the file that holds the link."""
+    (tmp_path / "README.md").write_text(
+        "# Top\n\n[ok](#top) [bad](#bottom)\n\n## Bottom line\n", encoding="utf-8"
+    )
+    assert dc.dead_links(tmp_path, records=False) == [("README.md", "#bottom")]
+
+
+def test_dead_links_hold_a_dead_fragment_of_a_dated_record(tmp_path: Path) -> None:
+    """Keep a dated record's dead fragment with the records, where the pin holds it."""
+    (tmp_path / "docs" / "plans").mkdir(parents=True)
+    (tmp_path / "docs" / "other.md").write_text("# Here\n", encoding="utf-8")
+    (tmp_path / "docs" / "plans" / "2030-01-01-x.md").write_text(
+        "# X\n\n[ok](../other.md#here) [bad](../other.md#there) [self](#nope)\n",
+        encoding="utf-8",
+    )
+    assert dc.dead_links(tmp_path, records=False) == []
+    assert dc.dead_links(tmp_path, records=True) == [
+        ("docs/plans/2030-01-01-x.md", "#nope"),
+        ("docs/plans/2030-01-01-x.md", "../other.md#there"),
     ]
 
 
@@ -610,7 +714,7 @@ BOOT_FILES = {
 ONE_DESIGN = "docs/designs/one-design.md"
 DESIGN_TEXT = "# One design\n\n*Status: proposed.*\n\n## Goal\n\nText.\n"
 NO_DESIGN_LINE = (
-    "With no design yet (no docs/designs/*-design.md, no design_headers row), "
+    "With no design yet (none in the designs folder, no design_headers row), "
     "no design header need be held."
 )
 
@@ -691,7 +795,7 @@ def test_init_writes_the_defaults_and_refuses_to_overwrite(
             },
             "docs/process.md": {
                 "baseline_words": words(root, "docs/process.md"),
-                "target_words": 10500,
+                "target_words": 11250,
                 **since,
             },
             "AGENTS.md": {
@@ -859,76 +963,113 @@ def test_check_runs_each_rule(
 
 
 # Each way of breaking the budgets file that ``check`` refuses, applied to what ``init``
-# wrote: a text that is no JSON, or the JSON changed.
+# wrote — a text that is no JSON, or the JSON changed — with the part of the message
+# that tells that fault and no other.
 MALFORMED = {
-    "not-json": lambda b: "{",
-    "a-number-missing": lambda b: {
-        k: v for k, v in b.items() if k != "memory_index_chars"
-    },
-    "a-number-not-whole": lambda b: {**b, "line_limit_chars": "400"},
-    "an-allowance-below-zero": lambda b: {**b, "inactive_header_allowance_words": -1},
-    "no-rest-beside-item-sections": lambda b: {
-        **b,
-        "files": {
-            **b["files"],
-            "CLAUDE.md": {
-                k: v for k, v in b["files"]["CLAUDE.md"].items() if k != "rest_words"
-            },
+    "not-json": (
+        "not JSON: Expecting property name",
+        lambda b: "{",
+    ),
+    "a-number-missing": (
+        "`memory_index_chars` is not a positive whole number",
+        lambda b: {
+            k: v for k, v in b.items() if k != "memory_index_chars"
         },
-    },
-    "target-and-item-sections": lambda b: {
-        **b,
-        "files": {
-            **b["files"],
-            "CLAUDE.md": {**b["files"]["CLAUDE.md"], "target_words": 900},
-        },
-    },
-    "an-unknown-item-kind": lambda b: {
-        **b,
-        "files": {
-            **b["files"],
-            "CLAUDE.md": {
-                **b["files"]["CLAUDE.md"],
-                "item_sections": {"## Doc map": {"item": "row", "max_words": 30}},
-            },
-        },
-    },
-    "a-section-inside-another": lambda b: {
-        **b,
-        "files": {
-            **b["files"],
-            "docs/roadmap.md": {
-                **b["files"]["docs/roadmap.md"],
-                "item_sections": {
-                    "## Items": {"item": "entry", "max_words": 200},
-                    "## Items and more": {"item": "entry", "max_words": 200},
+    ),
+    "a-number-not-whole": (
+        "`line_limit_chars` is not a positive whole number",
+        lambda b: {**b, "line_limit_chars": "400"},
+    ),
+    "an-allowance-below-zero": (
+        "`inactive_header_allowance_words` is not a whole number",
+        lambda b: {**b, "inactive_header_allowance_words": -1},
+    ),
+    "no-rest-beside-item-sections": (
+        "files, CLAUDE.md: `rest_words` goes with `item_sections`",
+        lambda b: {
+            **b,
+            "files": {
+                **b["files"],
+                "CLAUDE.md": {
+                    k: v for k, v in b["files"]["CLAUDE.md"].items() if k != "rest_words"
                 },
             },
         },
-    },
-    "a-design-row-without-its-flag": lambda b: {
-        **b,
-        "design_headers": {
-            ONE_DESIGN: {"baseline_words": 2, "target_from": "adoption"}
-        },
-    },
-    "the-pin-not-pairs": lambda b: {**b, "record_dead_links": [["a.md"]]},
-    "the-roadmap-with-a-total-only": lambda b: {
-        **b,
-        "files": {
-            **b["files"],
-            "docs/roadmap.md": {
-                "baseline_words": 5,
-                "target_words": 1200,
-                "target_from": "adoption",
-                "active": True,
+    ),
+    "target-and-item-sections": (
+        "files, CLAUDE.md: it needs `target_words` or `item_sections`, one and not both",
+        lambda b: {
+            **b,
+            "files": {
+                **b["files"],
+                "CLAUDE.md": {**b["files"]["CLAUDE.md"], "target_words": 900},
             },
         },
-    },
-    "no-roadmap-entry": lambda b: {
-        **b,
-        "files": {k: v for k, v in b["files"].items() if k != "docs/roadmap.md"},
-    },
+    ),
+    "an-unknown-item-kind": (
+        "files, CLAUDE.md: the rule of `## Doc map` is not an `item` of",
+        lambda b: {
+            **b,
+            "files": {
+                **b["files"],
+                "CLAUDE.md": {
+                    **b["files"]["CLAUDE.md"],
+                    "item_sections": {"## Doc map": {"item": "row", "max_words": 30}},
+                },
+            },
+        },
+    ),
+    "a-section-inside-another": (
+        "files, docs/roadmap.md: `## Items and more` starts with `## Items`, so its items would count twice",
+        lambda b: {
+            **b,
+            "files": {
+                **b["files"],
+                "docs/roadmap.md": {
+                    **b["files"]["docs/roadmap.md"],
+                    "item_sections": {
+                        "## Items": {"item": "entry", "max_words": 200},
+                        "## Items and more": {"item": "entry", "max_words": 200},
+                    },
+                },
+            },
+        },
+    ),
+    "a-design-row-without-its-flag": (
+        "design_headers, docs/designs/one-design.md: `active` is neither true nor false",
+        lambda b: {
+            **b,
+            "design_headers": {
+                ONE_DESIGN: {"baseline_words": 2, "target_from": "adoption"}
+            },
+        },
+    ),
+    "the-pin-not-pairs": (
+        "`record_dead_links` is not a list of [record, link] pairs",
+        lambda b: {**b, "record_dead_links": [["a.md"]]},
+    ),
+    "the-roadmap-with-a-total-only": (
+        "files, docs/roadmap.md: no item section of `entry` items",
+        lambda b: {
+            **b,
+            "files": {
+                **b["files"],
+                "docs/roadmap.md": {
+                    "baseline_words": 5,
+                    "target_words": 1200,
+                    "target_from": "adoption",
+                    "active": True,
+                },
+            },
+        },
+    ),
+    "no-roadmap-entry": (
+        "files, docs/roadmap.md: no item section of `entry` items",
+        lambda b: {
+            **b,
+            "files": {k: v for k, v in b["files"].items() if k != "docs/roadmap.md"},
+        },
+    ),
 }
 
 
@@ -939,13 +1080,15 @@ def test_check_refuses_a_malformed_budgets_file(
     """Exit 2, reading nothing else, on a budgets file of the wrong shape."""
     root = make_root(tmp_path, {ONE_DESIGN: DESIGN_TEXT})
     assert run(capsys, "init", "--root", root)[0] == 0
-    broken = MALFORMED[fault](budgets_of(root))
+    message, change = MALFORMED[fault]
+    broken = change(budgets_of(root))
     if isinstance(broken, str):
         (root / BUDGETS).write_text(broken, encoding="utf-8")
     else:
         save(root, broken)
     status, out, err = run(capsys, "check", "--root", root)
     assert (status, out) == (2, "") and BUDGETS in err, err
+    assert message in err, err
 
 
 def test_init_refuses_without_a_budgeted_file(
@@ -1076,6 +1219,28 @@ def test_check_holds_the_dated_records_to_their_pin(
     save(root, budgets)
     status, out, _ = run(capsys, "check", "--root", root)
     assert (status, out) == (1, f"{BUDGETS}: record_dead_links is not sorted\n")
+
+
+def test_check_pins_a_dead_fragment_of_a_dated_record(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Pin a record's dead fragment at ``init``, and hold it like any dead link."""
+    record = "docs/plans/2030-01-01-x.md"
+    root = make_root(
+        tmp_path, {record: "# X\n\n[a](../roadmap.md#gone) [b](#nope)\n"}
+    )
+    assert run(capsys, "init", "--root", root)[0] == 0
+    assert budgets_of(root)["record_dead_links"] == [
+        [record, "#nope"],
+        [record, "../roadmap.md#gone"],
+    ]
+    assert run(capsys, "check", "--root", root)[:2] == (0, "")
+    (root / record).write_text("# X\n\n[a](../roadmap.md#gone)\n", encoding="utf-8")
+    assert run(capsys, "check", "--root", root)[:2] == (
+        1,
+        f"{BUDGETS}: record_dead_links pins a link that no longer dies: "
+        f"{record}: #nope\n",
+    )
 
 
 def test_check_prints_each_problem_at_the_file_it_is_about(

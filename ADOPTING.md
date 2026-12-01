@@ -26,8 +26,9 @@ instantiates the setup handoff by a second, small one once the first has merged;
 2. **Fill the placeholders.** A placeholder is a token such as `{{PROJECT}}`; the table below this list says what each
    stands for and where. Replace every token with its value, `{{QUOIN_VERSION}}` apart (step 8), with a script or an
    editor's literal replace, since a quote, a backslash or `&` in a value (a lint command often has one) breaks a `sed`
-   replacement. `git grep -nI --untracked -e '{{[A-Z_]*}}'` lists those left; it skips ignored files, a project's own
-   `.venv/` among them.
+   replacement. `git grep -nI --untracked -e '{{[A-Z_]*}}'` lists those left. `--untracked` is load-bearing: the files
+   just copied in are untracked until committed, and `git grep` without it reads tracked files only, so it would find
+   nothing in them; the command skips ignored files, a project's own `.venv/` among them.
 
    The starter also carries fill comments, `<!-- fill: what; the rule it follows -->`, which mark places for the
    project's own facts: write what a comment asks, following its rule, or delete it when there is nothing to say yet.
@@ -66,10 +67,10 @@ instantiates the setup handoff by a second, small one once the first has merged;
    guide names no model, since the table is the one place that does. What the account offers is the owner's to read:
    `/model` lists it, and it is a slash command that a session cannot type (SETUP.md, item 11). A session that does the
    adoption asks the owner, in its one batch of questions, whether the account offers every default, and the shipped
-   binding stands until the answer, the ask listed in the pull request. A `git grep -n --untracked` for the default's
-   model name lists its sites, among them rows that are not a seat's, such as the planning orchestrator's, each of
-   which stays unless the environment lacks its model too. Where every default is offered, the shipped binding stands.
-   Note a rebinding in the same first row of the process log.
+   binding stands until the answer, the ask listed in the pull request. A `git grep -n --untracked` (as in step 2) for
+   the default's model name lists its sites, among them rows that are not a seat's, such as the planning orchestrator's,
+   each of which stays unless the environment lacks its model too. Where every default is offered, the shipped binding
+   stands. Note a rebinding in the same first row of the process log.
 
 7. **Rewrite a Conventions row where the project chooses otherwise.** process.md §Conventions gives each default, with
    an alternative beside it where it has one, and says how a row is rewritten: the choice and every site that uses it,
@@ -86,8 +87,9 @@ instantiates the setup handoff by a second, small one once the first has merged;
    else.
 
    `git grep -nI --untracked -e '-- fill:' -- . ':!docs/handoffs/HANDOFF-research-setup.md'` then lists the fill
-   comments left, ignored files skipped: answer or delete each, wrapping an answer so that no line passes the document
-   check's line limit (`line_limit_chars` in `docs/doc-budgets.json`, 400 characters as shipped). `CLAUDE.md`'s Status
+   comments left (untracked files included, as in step 2; ignored files skipped): answer or delete each, wrapping an
+   answer so that no line passes the document check's line limit (`line_limit_chars` in `docs/doc-budgets.json`, 400
+   characters as shipped; a table row is exempt, process.md §Budgets). `CLAUDE.md`'s Status
    states the result the merge makes true, so it says the adoption is merged ("merged" is written in the pull request,
    since the text reaches `main` only if the pull request merges; process.md §II, stage 7), with `(PR #n)` as the
    placeholder that step 10 replaces with the pull request's number and date. The setup handoff's own, which that
@@ -167,7 +169,7 @@ supply is a fill comment.
 | `{{PACKAGE}}` | The code's top-level package or service directory. Stands in `AGENTS.md`'s project structure. Filled in step 2; a repository with no code yet names the directory its code will have. | `orders` |
 | `{{TEST_COMMAND}}` | The command that runs the fast suite, which runs the starter's `tests/` too, with pytest ([SETUP.md](SETUP.md), item 6). Stands in `README.md`, `AGENTS.md` and `docs/process.md`'s implementation session. Filled in step 2. | `pytest -q` |
 | `{{LINT_COMMAND}}` | The command for lint, formatting and the other static checks. Stands in `README.md` and `AGENTS.md`. Filled in step 2. | `ruff check .` |
-| `{{INTERPRETER}}` | The command that runs the repository's own Python tools, `-I` following it: the document check, the literature tool and the plan-blocks tool. Stands in `AGENTS.md`, `README.md`, the runbooks, the paper queue, the setup handoff and `docs/process.md`'s Budgets. Filled in step 2; the tools need Python 3.9 or later whatever the project's language. | `python3` |
+| `{{INTERPRETER}}` | The command that runs the repository's own Python tools, `-I` following it: the document check, the literature tool, the plan-blocks tool and the cost tool. Stands in `AGENTS.md`, `README.md`, the runbooks, the paper queue, the setup handoff and `docs/process.md`'s Budgets. Filled in step 2; the tools need Python 3.9 or later whatever the project's language. | `python3` |
 | `{{QUOIN_VERSION}}` | The pack's tag and the commit it names. Stands in `docs/process-log.md` (the Provenance and the first row of the decision log), `docs/roadmap.md` (the standing decision) and `docs/handoffs/HANDOFF-research-setup.md` (the Provenance line). Filled in step 8, and never at a status site (the Status of CLAUDE.md, the roadmap's status paragraphs and Now and next), where a commit hash fails the document check. | `v0.1.0 (commit 1a2b3c4)` |
 
 ## Path B — an existing repository: the fusion session
@@ -251,21 +253,18 @@ Two notes on the rows.
   budgets file that already exists. It marks every file and every design active, so a file over its budget fails
   `check` until its entry is set inactive (`active: false`, which holds it to the size `init` measured) or its number
   is raised by a dated row of the process log (process.md §Budgets). The line limit is a number of its own,
-  `line_limit_chars`, which no entry silences. The links are checked too: `check` reads the host's `CLAUDE.md`, `AGENTS.md`,
-  `README.md`, seat charters and every Markdown file under its `docs/` for relative links that resolve to nothing (a
-  link starting with `/` counts as dead), and `init` pins only the dead links of the dated plans and handoffs, so any
-  other dead link in an older host's docs fails its first `check`.
+  `line_limit_chars`, which no entry silences. The links are checked too: `check` reads the host's `CLAUDE.md`,
+  `AGENTS.md`, `README.md`, seat charters and every Markdown file under its `docs/` for relative links that resolve to
+  nothing (a link starting with `/` counts as dead, and so does a `#fragment` that names no heading or HTML anchor of
+  the Markdown file it points to, the heading's anchor spelled as GitHub spells it), and `init` pins only the dead links
+  of the dated plans and handoffs, so any other dead link in an older host's docs fails its first `check`.
 - **Layout.** The check keeps part of the layout in code, in `tools/doc_budgets.py`, and a layout choice (step 7)
-  rewrites those sites with the rest: `DESIGNS` is the folder where it finds designs, the files `*-design.md` directly
-  in it; `RECORD_DIRS` names the folders of the dated records, `docs/plans/` and `docs/handoffs/`; and the
-  Active-obligations check names `docs/designs/` itself, in `obligations_only_in_companion_logs`, a path rewritten to
-  the host's designs folder, the value `DESIGNS` holds. The docstrings that name `docs/designs/`, the module's and those
-  of `designs_on_disk` and `check_problems`, are comments, rewritten with those sites or left. As shipped, a flat host's
-  designs are not found: `init` writes no row for them, and the design-row rule, the header budget and the
-  Active-obligations check do not run over them. Set to `docs`, `DESIGNS` brings the first two to them; the third stays
-  off until its own path is rewritten. The flat alternative moves designs and reports alone (process.md §Conventions):
-  the plans, handoffs, skeletons and runbooks keep their folders unless the host's conventions place them elsewhere,
-  and `RECORD_DIRS` then still finds the plans and the handoffs. A host that moves its plans or its handoffs out of
-  `docs/plans/` and `docs/handoffs/` rewrites `RECORD_DIRS`, or else none is pinned and a link in one that dies fails
-  `check` at once. While no design is found the tool prints "no design yet" on every run, as it does on a flat host left
-  as shipped; it is information, not a problem.
+  rewrites two values with the rest: `DESIGNS` is the folder where it finds designs, the files `*-design.md` directly
+  in it; `RECORD_DIRS` names the folders of the dated records, `docs/plans/` and `docs/handoffs/`. As shipped, a
+  flat host's designs are not found: `init` writes no row for them, and the design-row rule, the header budget and the
+  Active-obligations check do not run over them. Set to `docs`, `DESIGNS` brings all three to them. The flat
+  alternative moves designs and reports alone (process.md §Conventions): the plans, handoffs, skeletons and runbooks
+  keep their folders unless the host's conventions place them elsewhere, and `RECORD_DIRS` then still finds the plans
+  and the handoffs. A host that moves its plans or its handoffs out of `docs/plans/` and `docs/handoffs/` rewrites
+  `RECORD_DIRS`, or else none is pinned and a link in one that dies fails `check` at once. While no design is found the
+  tool prints "no design yet" on every run, as it does on a flat host left as shipped; it is information, not a problem.

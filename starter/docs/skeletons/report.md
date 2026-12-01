@@ -8,7 +8,7 @@
 
 ## The record
 
-*The certification records, audit results and measured figures, each figure with its label and the command or file that printed it (process.md §Doc taxonomy, the Report row; §Purpose and principles, Evidence over vibes).*
+*The certification records, the anchor's result criterion by criterion among them, audit results and measured figures, each figure with its label and the command or file that printed it (process.md §Doc taxonomy, the Report row; §I; §Purpose and principles, Evidence over vibes).*
 
 ## Open items
 

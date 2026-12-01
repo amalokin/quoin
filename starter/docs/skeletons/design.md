@@ -16,7 +16,7 @@
 
 ## Validation anchor
 
-*The check that certifies the item before anything builds on it, with a labelled Result line once it ran (process.md §Purpose and principles, Validation anchors; §I).*
+*The check that certifies the item before anything builds on it, each criterion written to the criterion test, with a labelled Result line for each once it ran (process.md §Purpose and principles, Validation anchors; §I).*
 
 ## Work breakdown
 

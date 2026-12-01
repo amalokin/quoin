@@ -11,8 +11,8 @@
   decides it.
 - `tests/` — the test suites, mirroring the layout of `{{PACKAGE}}/`; fixtures sit under `tests/fixtures/<topic>/`, one
   directory per topic, as `lit/` does.
-- `tools/` — the repository's own tooling, never imported by runtime code: the literature tool, the gate launcher
-  and the document check.
+- `tools/` — the repository's own tooling, never imported by runtime code: the literature tool, the gate launcher,
+  the document check and the cost tool.
 - `docs/` — the process, the roadmap, the designs, the reports, the plans, the runbooks, the handoffs, the
   explainers, the id registry and the budgets ([docs/doc-budgets.json](docs/doc-budgets.json)); the taxonomy is
   [docs/process.md](docs/process.md) §Doc taxonomy.
@@ -30,7 +30,9 @@
   [docs/doc-budgets.json](docs/doc-budgets.json), and checks every relative link and the status sites
   ([docs/process.md](docs/process.md) §Budgets); `init` writes the baselines for a fresh repository.
 - The Python tools run as `{{INTERPRETER}} -I <tool>`: the document check above and [tools/lit.py](tools/lit.py), the
-  literature tool (its procedure is [docs/runbooks/literature-search.md](docs/runbooks/literature-search.md)).
+  literature tool (its procedure is [docs/runbooks/literature-search.md](docs/runbooks/literature-search.md)), and
+  [tools/session_cost.py](tools/session_cost.py), the cost tool ([docs/process.md](docs/process.md) §Model policy,
+  Review of this policy).
 - The gate's launcher, [tools/codex_gate.sh](tools/codex_gate.sh), is a bash script run directly, not under
   `{{INTERPRETER}}`. Its usage and the base to pass are in [docs/process.md](docs/process.md) §Adversarial review
   protocol (Two entry points; Scopes); its recipe and gotchas are

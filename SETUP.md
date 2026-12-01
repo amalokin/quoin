@@ -8,12 +8,13 @@ says what still works and which rule of the contract, [starter/docs/process.md](
 changes.
 
 Commands are for bash or zsh. Each was read against its tool's own help (`--help`) on the author's machine before it was
-written here, and each that only reports was also run there, except `claude auto-mode config`, which prints the
-author's own auto-mode settings; the commands that change something (`claude update`, the plugin commands that add and
-install, `codex login`, `gh auth login`) were read against their help and not run. Slash commands and settings keys have
-no `--help`: the contract and Claude Code's settings schema name them. Where a tool has no command for something, the
-guide says where the information is and gives none. The versions the pack was written against are Superpowers 7.0.0
-and the Codex plugin 1.0.6. A word in angle brackets, such as ‹your notifier› or `<source>`, is yours to substitute.
+written here, and each that only reports was also run there, except `claude auto-mode config`, which prints the author's
+own auto-mode settings; the commands that change something (`claude update`, the plugin commands that add and install,
+`codex login`, `gh auth login`) were read against their help and not run. Slash commands and settings keys have no
+`--help`: Claude Code's `/help` lists its slash commands, and its settings schema names the keys. Where a tool has no
+command for something, the guide says where the information is and gives none. The versions the pack was written against
+are Superpowers 7.0.0 and the Codex plugin 1.0.6. A word in angle brackets, such as ‹your notifier› or `<source>`, is
+yours to substitute.
 
 ## The pieces
 
@@ -82,14 +83,14 @@ trees. The loop also uses `git worktree add` and `git worktree remove`.
 
 ### 6. Python 3.9 or later
 
-**For.** The pack's tools (the document check, the literature tool and the plan-blocks tool) are standard-library
-Python, run as `python3 -I tools/<tool>.py …` (`-I` is Python's isolated mode, which `python3 --help` lists), and they
-need Python 3.9 or later whatever language the project is written in. A host whose own suite is not Python runs the
-document check from its CI by the command, `python3 -I tools/doc_budgets.py check`, which exits 0 when the documents
-are within their budgets; the starter's wrapper test, `tests/docs/test_doc_budgets.py`, with the import setup of
-`tests/conftest.py`, serves a host whose suite runs pytest (process.md §Budgets). The starter's own tests, the tools'
-and that wrapper, are pytest tests: a Python host's fast suite runs them with pytest, and a host whose suite is not
-pytest installs pytest for them or, as above, runs the document check by its command from CI.
+**For.** The pack's tools (the document check, the literature tool, the plan-blocks tool and the cost tool) are
+standard-library Python, run as `python3 -I tools/<tool>.py …` (`-I` is Python's isolated mode, which `python3 --help`
+lists), and they need Python 3.9 or later whatever language the project is written in. A host whose own suite is not
+Python runs the document check from its CI by the command, `python3 -I tools/doc_budgets.py check`, which exits 0 when
+the documents are within their budgets; the starter's wrapper test, `tests/docs/test_doc_budgets.py`, with the import
+setup of `tests/conftest.py`, serves a host whose suite runs pytest (process.md §Budgets). The starter's own tests, the
+tools' and that wrapper, are pytest tests: a Python host's fast suite runs them with pytest, and a host whose suite is
+not pytest installs pytest for them or, as above, runs the document check by its command from CI.
 
 **Check.** `python3 --version` prints the version, and this exits 0 when it is new enough:
 
@@ -205,9 +206,9 @@ A model named here is a default of the binding table.
 | The Superpowers plugin (item 2) | The loop is unchanged, with its gates and seats. The planning session writes the plan by hand, laid out as [the plan skeleton](starter/docs/skeletons/plan.md); the implementation session carries it out itself, task by task, in the shape of Superpowers' `executing-plans` skill, with no per-task subagents, and keeps the ledger by hand at the same path. | process.md §II, stages 3 and 5 |
 | The Codex plugin, its CLI logged in, or Node.js (items 2 and 3) | The loop is unchanged. The gate's tool is unavailable, so the reviewer seat in gate mode runs each gate round. | process.md §Adversarial review protocol, The gate transitions |
 | `gh`, or not signed in to it (item 4) | Nothing in the loop needs the tool: pull requests are opened, read and merged on the forge's own page. The two commands of the pack that name it are a convenience (ADOPTING.md step 11; the worktree runbook, "Finishing a PR from another session"). | process.md §Conventions |
-| Python 3.9 or later (item 6) | The document check, the literature tool and the plan-blocks tool do not run. A host leaves the budgets off (the checklist's row on budgets in ADOPTING.md). Nothing else of the pack runs on Python. | process.md §Budgets |
+| Python 3.9 or later (item 6) | The document check, the literature tool, the plan-blocks tool and the cost tool do not run. A host leaves the budgets off (the checklist's row on budgets in ADOPTING.md), and a PR's cost line says that the cost was not read. Nothing else of the pack runs on Python. | process.md §Budgets; §Model policy |
 | `uv` (item 7) | The arXiv MCP server is off, and a survey session reads filed PDFs with the Read tool, which is the canonical way to read a paper in any case. The literature tool runs on Python alone. | docs/runbooks/literature-search.md, section 1 |
 | The effort pin at launch (item 8) | The orchestrator runs at the effort Claude Code starts with, not the binding table's max; the owner's `/effort` check at the start of a session is what catches it. | process.md §Model policy, The binding table |
-| The dispatch rule in the settings (item 9) | The contract still binds the sessions; only Claude Code's own hold on a session that would fan out is missing. | process.md §Model policy, Dispatch |
+| The dispatch rule in the settings (item 9) | The contract still binds the sessions; only Claude Code's own hold on a session in auto mode that would fan out is missing. | process.md §Model policy, Dispatch |
 | `fable` not offered (the default of the planning class, counsel and the reviewer) | The strongest model the account offers takes the planning class and both seats, rebound at adoption in the binding table and the two seat files. The two session classes stay. | process.md §Model policy, The binding table; ADOPTING.md step 6 |
 | `opus` not offered (the default of the implementation class) | Rebound at adoption in the same way, in the binding table, to the strongest model offered. | process.md §Model policy, The binding table |

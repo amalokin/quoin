@@ -23,7 +23,7 @@ runbook's settings table derives it).
   Its copy at the execution SHA is the file as it stood before the pull request that wrote that SHA (at the first pin,
   the template before instantiation), listed in the manifest so that the self-containment check holds, not the text to
   follow. The commands act on a worktree detached at the execution SHA, since a session's own worktree sits at
-  `origin/main`'s tip; the tool names the project after the main working tree, so from that worktree it finds the key
+  `origin/main`'s tip; the tool names the project after the main checkout, so from that worktree it finds the key
   file any other checkout would ([the runbook's settings table](../runbooks/literature-search.md#1-the-stack)).
 - **Python 3.9 or later,** the tool being standard-library only: `{{INTERPRETER}} --version` prints the version, and
   `{{INTERPRETER}} -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)'` exits 0. And the network, which
@@ -213,11 +213,12 @@ the next survey session's attempt stands for it. One immutable file per attempt,
   written `~`.
 
 The file is committed on the session's own branch, through any hook the repository has, once the document check passes
-with it: `{{INTERPRETER}} -I tools/doc_budgets.py check`, run from the session's own worktree, which AGENTS.md names
-for every commit that touches a document. It is never edited after (process.md §Handoff economics, a guided live
+with it: `{{INTERPRETER}} -I tools/doc_budgets.py check`, the check AGENTS.md names for every commit that touches a
+document, run from the session's own worktree. It is never edited after (process.md §Handoff economics, a guided live
 session).
 
-**The end.** With the record written, or at once for an owner alone, the worktree goes:
+**The end.** With the record written, or at once for an owner alone, the worktree goes, if it was added (an escalation
+at a Prerequisite leaves none to remove):
 
 ```
 git worktree remove "‹the worktree›"
@@ -234,7 +235,7 @@ A source that step 5 reports failing is judged by the text after `failing:`, the
 | The text after `failing:` | What it is | Then |
 |---|---|---|
 | `HTTP 401 for ‹url›` or `HTTP 403 for ‹url›` | a key refused (from arXiv, which takes no key, access refused) | escalate, unless the owner finds the key mistyped: its line is appended again (step 2), step 5 runs once more, and a key still refused escalates |
-| `HTTP 429 for ‹url› after 3 attempts` | repeated 429s | wait two minutes by the clock (a session that cannot sleep in its shell asks the owner to say when two minutes have passed, or reads `date` until they have), then run step 5 once more; that source's line failing with a 429 again escalates. This text names no reset; one that names a wait is the next row |
+| `HTTP 429 for ‹url› after 3 attempts` | repeated 429s | wait two minutes by the clock (a session that cannot sleep in its shell asks the owner to say when two minutes have passed, or reads `date` until they have), then run step 5 once more; that source's line failing with a 429 again escalates, and so does a 429 from any other source on that run, since the handoff allows one pause and one more step-5 run in all. This text names no reset; one that names a wait is the next row |
 | `HTTP ‹code› for ‹url›; the server asks for a ‹N› s wait — a spent budget: stop querying until the reset` | a spent budget: a `Retry-After` over the tool's 120-second cap | escalate; the wait it names is the provider's reset, after which a new attempt runs |
 | `cannot reach ‹url› (‹reason›)` | no network | escalate; the record carries, with the line, the report of step 5's command run again with `--no-network`, since the key file and the keys need no network |
 | `HTTP ‹5xx› for ‹url› after 3 attempts`, or `no complete answer from ‹url› after 3 attempts (‹error›)` | the provider down | escalate |
