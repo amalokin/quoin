@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Parse, apply, check, regenerate and verify a plan's file blocks.
 
-The practice is the plan-overlay extension of ``docs/process.md``. A plan carries its
-code as file blocks: a marker line ``**File: `path`** (whole file)`` or ``**File:
-`path`** (unified diff against `main`)``, a blank line, then a fenced block of three or
-more backticks (a markdown file that itself holds fences takes a longer fence). Tasks
+The practice is the binding-block overlay extension of ``docs/process.md``. A plan
+carries its binding code as file blocks: a marker line ``**File: `path`** (whole
+file)``, a blank line, then a fenced block of three or more backticks (a markdown file
+that itself holds fences takes a longer fence). The tool also reads a block marked
+``**File: `path`** (unified diff against `main`)``, a form no binding block takes. Tasks
 are ``### Task N`` headings; ``N`` may be dotted (``Task 1.3``).
 
 Usage, from the repository root::

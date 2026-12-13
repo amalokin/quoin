@@ -53,7 +53,7 @@ instantiates the setup handoff by a second, small one once the first has merged;
    measurement work* has no satellite file; the seat charters' generic examples that echo its triggers stand until the
    project replaces them: two of counsel's three kinds of question, as `counsel.md`'s fill comment says (the third, an
    anchor that disagrees with the code, is core trigger 5's), and the reviewer's seeds and statistical frames.
-   *Extension — plans verified in an overlay* has three satellites that go with it:
+   *Extension — binding blocks verified in an overlay* has three satellites that go with it:
    [tools/plan_blocks.py](starter/tools/plan_blocks.py),
    [tests/tools/test_plan_blocks.py](starter/tests/tools/test_plan_blocks.py) and section 4 of
    [docs/runbooks/worktree-sessions.md](starter/docs/runbooks/worktree-sessions.md), "Applying a plan's blocks". Record

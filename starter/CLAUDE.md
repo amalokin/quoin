@@ -40,6 +40,9 @@ ending at the planning PR; the queue is the roadmap's [Now and next](docs/roadma
 - A planning session ends at its planning PR; an implementation session starts from a merged plan, runs the plan
   check, and stops and flags when it fails; a Next line names sessions, never a chain (process.md §II, the hard stop
   and the plan check; §Roadmap upkeep).
+- The plan decides and the implementers write the code: a task gives its interfaces, difficulty and acceptance
+  criteria, and carries code only as a binding block; a defect in an implementer's code is a fix round (process.md
+  §II, stages 3 and 5; §Model policy, Dispatch).
 - Work in a git worktree off `origin/main`; never check out, reset, clean, commit to or edit the main checkout but
   for the writes Checkouts lists, and run a worktree's checks against its own source (process.md §II, Checkouts).
 - One subagent at a time unless the owner names the fan-out; seats are dispatched by agent type with no `model`

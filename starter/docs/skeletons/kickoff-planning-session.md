@@ -18,7 +18,7 @@ Cut `docs/‹slug›-plan` from `origin/main` (process.md §II, stage 2).
 
 ## Design and plan
 
-If the design doc is missing or still directional, check the survey triggers first (process.md §III, Triggers), stopping to surface one that fires, since a survey session then runs first; then run the ideation pass, laying the doc out as `docs/skeletons/design.md`. Then write the plan in `docs/plans/` with `superpowers:writing-plans`, laid out as `docs/skeletons/plan.md`, every number carrying its source, every anchor and acceptance criterion written to the criterion test and every plan ruling numbered and mirrored into the design's decision log (process.md §Purpose and principles, Validation anchors; §I; §II, stage 3).
+If the design doc is missing or still directional, check the survey triggers first (process.md §III, Triggers), stopping to surface one that fires, since a survey session then runs first; then run the ideation pass, laying the doc out as `docs/skeletons/design.md`. Then write the plan in `docs/plans/` with `superpowers:writing-plans`, laid out as `docs/skeletons/plan.md`: the plan decides and the implementers write the code, so each task gives what stage 3 asks of it and carries code only as a binding block, and an unknown the plan rests on is settled first; every number carrying its source, every anchor and acceptance criterion written to the criterion test and every plan ruling numbered and mirrored into the design's decision log (process.md §Purpose and principles, Validation anchors; §I; §II, stage 3).
 
 ## Design review
 

@@ -22,7 +22,7 @@ Then cut `feature/‹slug›` from `origin/main` (process.md §II, Implementatio
 
 ## Implement (stage 5)
 
-Implement the plan with `superpowers:subagent-driven-development` and TDD, the fast suite and the checks `AGENTS.md` names green throughout, one subagent at a time unless the owner names a fan-out; check a subagent's report before acting on it, rule each concern it raises before the work goes on, and stop and flag work the plan does not cover (process.md §II, stage 5; §Model policy, Dispatch).
+Implement the plan with `superpowers:subagent-driven-development` and TDD, the fast suite and the checks `AGENTS.md` names green throughout, one subagent at a time unless the owner names a fan-out; brief each implementer with its task as stage 5 says and name its model as Dispatch says; check a subagent's report before acting on it, rule each concern it raises before the work goes on, send a defect in an implementer's code back as a fix round and one in a binding block where stage 5 sends it, and stop and flag work the plan does not cover (process.md §II, stage 5; §Model policy, Dispatch).
 
 ## The SDD ledger
 

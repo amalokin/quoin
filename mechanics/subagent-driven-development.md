@@ -3,21 +3,27 @@
 ## What
 
 Stage 5 of the loop: the implementation session carries the merged plan out with the Superpowers skill of this name, one
-implementer subagent per task, the orchestrator checking each report itself and keeping a ledger of the session's
-rulings (process.md §II, stage 5).
+implementer subagent per task writing that task's code and tests from a brief that carries the task alone, the
+orchestrator checking each report itself and keeping a ledger of the session's rulings (process.md §II, stage 5).
 
 ## Why
 
 One subagent at a time is the owner's standing gate on parallel dispatch, not an efficiency preference: the owner, not
 an agent, decides when work fans out (process.md §Model policy, Dispatch; SETUP.md, the dispatch rule). Cost explains
-the other dispatch rule: subagents carry most of a session's cost, so each dispatch names the least capable model that
-carries its role. A report is a claim: implementers once reported DONE with their work staged and not committed, and the
-contract reopens the policy when a defect reaches a gate through a report nobody checked, so the orchestrator looks at
-the tree and re-runs the named tests before it acts (process.md §II, stage 5; §Model policy, Dispatch). A concern in a
-report is a finding for the same reason: one named in a fix report and left there came back as the next gate round's
-only finding, so the orchestrator rules each concern before the work goes on (process.md §II, stage 5). The ledger is
-untracked because its churn makes a poor diff, and kept because it holds the session's rulings and evidence until the
-durable ones are promoted into the design's log and the report.
+the other dispatch rule: subagents carry most of a session's cost, so every dispatch names its model: an implementer's
+is the binding table's default, or its model for a hard task where the plan marks the task hard, and a reviewer's the
+least capable that carries the role. A report is a claim: implementers once reported DONE with their work staged and not
+committed, and the contract reopens the policy when a defect reaches a gate through a report nobody checked, so the
+orchestrator looks at the tree and re-runs the named tests before it acts (process.md §II, stage 5; §Model policy,
+Dispatch). A concern in a report is a finding for the same reason: one named in a fix report and left there came back as
+the next gate round's only finding, so the orchestrator rules each concern before the work goes on (process.md §II,
+stage 5). The ledger is untracked because its churn makes a poor diff, and kept because it holds the session's rulings
+and evidence until the durable ones are promoted into the design's log and the report. The code and tests inside a task
+are the implementer's own, and a defect in them is a fix round: in one item no one in the session could touch the code
+the plan carried, and a gap in its tests went to counsel and then to the owner. The brief is the task and no more, since
+an implementer that reads the plan whole pays for it on every turn; so what binds the implementer travels in the brief,
+and an implementer once ran its checks well past its host's limit, which its brief had not carried (process.md §II,
+stage 5).
 
 ## Files
 

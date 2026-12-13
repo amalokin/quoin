@@ -90,7 +90,7 @@
   [docs/process.md](docs/process.md) §Purpose and principles.
 - Start with your session class and its reads ([docs/process.md](docs/process.md) §Model policy; §II, stage 1).
 
-<!-- fill: this host's constraints on agents, such as whether the checks must run outside a sandbox, the paths a running process owns that no session may touch, the commands to avoid, and the runbook that governs each; the rule is one line each -->
+<!-- fill: this host's constraints on agents, such as whether the checks must run outside a sandbox, the paths a running process owns that no session may touch, the commands to avoid, the limits on what an agent may run (which machine, how many processes at once, how much memory, how long) and the runbook that governs each; the rule is one line each -->
 
 ## Security & Configuration Tips
 
