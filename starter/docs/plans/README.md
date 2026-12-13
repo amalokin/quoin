@@ -8,9 +8,10 @@ where they are: documents cite them by path, code and tests by ruling id.
 
 **The record freeze.** A merged plan is edited only by its banner, the one blockquote under its "For agentic workers"
 line, written by the PR that executed it. The one exception is a ruling of the loop that amends a parameter a plan
-ruling or a pinned fact sets: that ruling or fact is rewritten in place, marked with whose ruling it is, so a reader
-sees the current parameter ([process.md](../process.md) §Canonical and pointer sites, the record freeze; §Model
-policy, Records). A plan is a record: where the design's body or a report differs from it, they are the live text.
+ruling or a pinned fact sets, or that corrects a binding block: the ruling, the fact or the block is rewritten in place,
+marked with whose ruling it is, so a reader sees the current text ([process.md](../process.md) §Canonical and pointer
+sites, the record freeze; §Model policy, Records). A plan is a record: where the design's body or a report differs from
+it, they are the live text.
 
 **Reading the table.** *Status* is planned until the implementation PR merges, then implemented. *PR* names the
 planning PR that merged the plan and, once it has run, the PR that executed it. *Gate record* links the rows of the

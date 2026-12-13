@@ -2,6 +2,56 @@
 
 One `## <version>` heading per release, newest first, each entry in the pack's own terms.
 
+## v0.4.0
+
+- `starter/docs/process.md`, the contract, takes one rule: **the plan decides; the implementers write the code.**
+  Stage 3 says what a task gives — its files, its interfaces by name and signature, the rulings and pinned facts it
+  builds on, its acceptance criteria and its difficulty, routine or hard, with the reason — and that a plan carries
+  code only as a **binding block**, a whole file that holds the bound text alone, where the exact text is the
+  decision; an unknown the plan rests on is settled first by a spike or a benchmark in a scratch copy. Stage 5 says
+  that the code and tests inside a task are the implementer's own and a defect in them a fix round, that a binding
+  block goes in unchanged and a defect in one that data does not settle is counsel's, and what an implementer's
+  brief carries: its task, with the rulings and pinned facts it builds on, the commands it runs and the limits
+  AGENTS.md sets on what an agent runs, never the plan whole. The three-tier rule says that how a task's code meets
+  its interfaces and criteria is no open question, and stage 4 has the design gate check each task for what stage 3
+  asks. The record freeze (§Canonical and pointer sites) and Records (§Model policy) say that a binding block that a
+  ruling of the loop corrects is rewritten in place. A repository that took v0.3.0 carries the sentences across at
+  those sites; no heading moves, and one is renamed, below.
+- The binding table's last row is now two (§Model policy, The binding table; Dispatch). Implementers take a default
+  model, and a second model for a task the plan marks hard; a fix wave takes the model of the hardest task whose
+  code it touches; task reviewers, their re-reviews and research fan-out keep the least capable model that carries
+  the role. The sentence on rebinding at adoption now covers every row: a row that is neither a seat's nor a session
+  class's is rebound to a model the environment offers that carries the role, and the implementers' row names two
+  models where the environment offers two that carry the work and one where it does not; `SETUP.md`'s table of what
+  degrades gains the row for it. A stuck implementer is never retried on a model its row does not name, where the
+  contract said the seats' model.
+- The second extension is renamed **binding blocks verified in an overlay** and narrowed: the contract's core
+  defines a binding block, and the extension keeps the marker line, `tools/plan_blocks.py` and the proof before the
+  planning PR. A repository that kept the extension renames its heading and the links to it; one that deleted it
+  takes the core's sentences alone. The tool's code is unchanged.
+- The contract's budget: `process.md` holds 11,403 words, and its total is 11,750 where it was 11,250, in
+  `starter/docs/doc-budgets.json`, in the default that `tools/doc_budgets.py init` writes and in the pack's tests. A
+  repository that carries the rule across raises its own total by §Budgets' rule.
+- The starter's other files that change. `CLAUDE.md`'s digest gains a bullet for the rule. `AGENTS.md`'s fill comment
+  on a host's constraints names the limits on what an agent may run. Four skeletons follow: `plan.md` (what a task
+  gives; a spike's finding among the pinned facts), the planning and implementation kickoffs, and `gate-focus.md`
+  (the design gate's check of each task). `docs/plans/README.md` says that a ruling of the loop may correct a
+  binding block in place; `docs/runbooks/worktree-sessions.md`, section 4, and the docstring of
+  `tools/plan_blocks.py` speak of binding blocks.
+- `mechanics/`: `plans`, `subagent-driven-development`, `model-policy-and-seats` and `counsel-triggers` tell the rule
+  where their mechanic meets it, and the index's lines for the first two follow. `ADOPTING.md`, step 5, names the
+  extension as renamed.
+- The pack's tests hold the core to that split: with the second extension, its tool, the tool's test and the
+  runbook's section deleted from a copy of the starter, no file left may say "overlay" or name the tool.
+- Two corrections. In `SETUP.md`'s table of what degrades, the row for the implementation class's default model
+  names the second whole-branch review too, which shares that default, and rebinds each role as the contract does:
+  the implementation class to the strongest model offered, the second whole-branch review to a model that carries
+  the role, and the implementers' row as the row for the implementers' default says. `starter/docs/doc-budgets.json`
+  records the baselines of `CLAUDE.md` and `docs/roadmap.md` at the files' counts, 813 and 504 words.
+- The rule has one item's record behind it — its plan decided, its implementers wrote the code, and each defect in
+  that code went back to the implementer that wrote it — which shows that the rule can be worked to and measures
+  nothing.
+
 ## v0.3.0
 
 - `starter/docs/process.md`, the contract, takes six rules. Each is a sentence or a clause and no heading moves, so a

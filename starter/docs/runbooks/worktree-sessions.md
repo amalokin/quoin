@@ -89,17 +89,19 @@ in a Python script), and grep the file afterwards.
 
 ## 4. Applying a plan's blocks
 
-This section serves the plan-overlay extension of [process.md](../process.md); where that extension is not adopted,
-delete this section.
+This section serves the extension of [process.md](../process.md) that verifies binding blocks in an overlay; where
+that extension is not adopted, delete this section. A plan's file blocks are its binding blocks, each a whole file
+(process.md §II, stage 3); the rest of a task's code is the implementer's own. The tool also reads a block marked as
+a unified diff against `main`, a form no binding block takes.
 
 `{{INTERPRETER}} -I tools/plan_blocks.py list PLAN` names every file block by task; `extract PLAN TASK OUTDIR` writes a
 task's blocks (a diff gets a `.diff` suffix); `check PLAN TASK main` byte-compares the tree with them, applying a diff
 to main's blob with `patch -p1 -l` (a whitespace hook strips the diff's blank context lines, which `-l` ignores). A
-block that is a diff is against `main`, so when an earlier task already changed the file, apply the diff to main's
-blob (`git show main:path`): the result is both changes. An implementer extracts a task's blocks and copies or patches
-them in; the orchestrator runs `check` on every DONE report (the extension's rule). The tool's other verbs are described
-in [its usage text](../../tools/plan_blocks.py); what they prove, and what a block that does not apply means, are the
-extension's own text in process.md.
+block that is a diff is against `main`, so when an earlier task already changed the file, apply the diff to main's blob
+(`git show main:path`): the result is both changes. An implementer extracts a task's blocks and copies or patches them
+in; the orchestrator runs `check` on every DONE report of a task that carries blocks (the extension's rule). The tool's
+other verbs are described in [its usage text](../../tools/plan_blocks.py); what they prove, and what a block that does
+not apply means, are the extension's own text in process.md.
 
 ## 5. Checking a DONE report
 

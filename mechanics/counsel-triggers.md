@@ -14,7 +14,10 @@ orchestrator does not weigh whether the call is needed (process.md §Model polic
 closed the malformed inputs a review named, and its re-gate found more of the same kind, the second failed attempt at
 one root cause (trigger 4); counsel ruled to close the whole class by one mechanism, with a sweep over the class as the
 acceptance test. A full-budget call is costly, so the orchestrator rules alone on what data settles, and those rulings
-go to the reviewer seat at stage 6 (§Model policy, Counsel triggers).
+go to the reviewer seat at stage 6 (§Model policy, Counsel triggers). What is not counsel's is as fixed: how a task's
+own code meets the interfaces and criteria its plan sets is the implementer's, judged by the task review, and a defect
+in it is a fix round; a defect in a binding block, text the plan decided, is counsel's where data does not settle it,
+and a recorded ruling rewrites the block in place (process.md §II, stage 5; §Model policy, Counsel triggers).
 
 ## Files
 
@@ -66,6 +69,7 @@ go to the reviewer seat at stage 6 (§Model policy, Counsel triggers).
    marked as its own, to the decision log at the item's close.
 6. **Entering later.** Until then the host's own way of settling hard questions stands, and the texts of step 2 stay out
    of its process.md. Where the starter's text names counsel or a trigger, reword it or cut it; the main sites are stage
-   5's counsel sentence, stage 6's trigger-1 clause, the cap's counsel clause, the records, Dispatch's stuck-implementer
-   clause, the review of the policy, the kickoff's seats section and AGENTS.md's testing line.
-   `git grep -n -i -E 'counsel|trigger'` finds the rest (process.md §Canonical and pointer sites).
+   5's counsel sentence and its sentence on a defect in a binding block, stage 6's trigger-1 clause, the cap's counsel
+   clause, the records, Dispatch's stuck-implementer clause, the review of the policy, the kickoff's seats section and
+   AGENTS.md's testing line. `git grep -n -i -E 'counsel|trigger'` finds the rest (process.md §Canonical and pointer
+   sites).

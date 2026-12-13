@@ -10,7 +10,7 @@
 
 ## Questions
 
-*The questions that matter, at the design gate the criterion test of each anchor and acceptance criterion among them; for a document review, the questions the document must survive (process.md §II, stage 4; §Adversarial review protocol, The gate package; Document-review variant).*
+*The questions that matter, at the design gate the criterion test of each anchor and acceptance criterion and what stage 3 has each task give among them; for a document review, the questions the document must survive (process.md §II, stages 3 and 4; §Adversarial review protocol, The gate package; Document-review variant).*
 
 ## On a re-gate
 

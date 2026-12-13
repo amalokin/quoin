@@ -8,7 +8,7 @@
   "memory_index_chars": 2500,
   "files": {
     "CLAUDE.md": {
-      "baseline_words": 759,
+      "baseline_words": 813,
       "rest_words": 900,
       "item_sections": {
         "## Doc map": {
@@ -24,7 +24,7 @@
       "active": true
     },
     "docs/roadmap.md": {
-      "baseline_words": 492,
+      "baseline_words": 504,
       "rest_words": 1200,
       "item_sections": {
         "## Items": {
@@ -44,13 +44,13 @@
       "active": true
     },
     "docs/process.md": {
-      "baseline_words": 10844,
-      "target_words": 11250,
+      "baseline_words": 11403,
+      "target_words": 11750,
       "target_from": "adoption",
       "active": true
     },
     "AGENTS.md": {
-      "baseline_words": 1068,
+      "baseline_words": 1088,
       "target_words": 2000,
       "target_from": "adoption",
       "active": true

@@ -88,28 +88,43 @@ PROCESS_HEADINGS = [
     "## Conventions",
     "## History",
     "## Extension — measurement work",
-    "## Extension — plans verified in an overlay",
+    "## Extension — binding blocks verified in an overlay",
 ]
 
 # The extensions: sections an adopter keeps or deletes whole, each opening with the sentence that says when to adopt
 # it. The core never refers to one, so deleting either leaves nothing dangling.
-EXTENSIONS = ("## Extension — measurement work", "## Extension — plans verified in an overlay")
+EXTENSIONS = ("## Extension — measurement work", "## Extension — binding blocks verified in an overlay")
 EXTENSION_OPENING = "Adopt this extension when"
 
-# A deleted extension's own vocabulary, which nothing left behind may use: the measurement extension's counsel
+# A deleted extension's own vocabulary, which nothing left behind may use. The measurement extension's: counsel
 # triggers 7–9, named alone or as the end of a range ("triggers 1–9"), the bare range "7–9" when it is not part of
 # a longer number ("17–95" is another range), and the names of two of its rules, "Gates from bounds" (also written
 # "gates-from-bounds") and "The run window is frozen". Each of the two names occurs in the pack nowhere but in that
 # section of the starter's process.md and in this file (a grep over the whole of pack/ showed it when they were
-# chosen), so a trace of one in another file of the starter is a rule of the deleted section that outlived it.
+# chosen), so a trace of one in another file of the starter is a rule of the deleted section that outlived it. The
+# overlay extension's: the word "overlay" and the tool's name "plan_blocks", which the core of process.md never uses
+# (it speaks of a binding block) and the starter's other files use only in the satellites below, so a trace of either
+# in the core is the core leaning on the extension.
 EXTENSION_TRACES = {
     EXTENSIONS[0]: re.compile(
         r"triggers? (?:[1-6][–-])?[7-9]\b|(?<!\d)7–9(?!\d)|gates[ -]from[ -]bounds|run window", re.IGNORECASE
+    ),
+    EXTENSIONS[1]: re.compile(r"overlay|plan_blocks", re.IGNORECASE),
+}
+# What goes with a deleted extension besides its section, each as (a path relative to the starter, the one section of
+# it that serves the extension), the file whole where the section is None: the overlay extension's tool, the tool's
+# tests and the runbook's section on applying a plan's blocks. ADOPTING.md names all three where it tells an adopter
+# to delete the extension.
+EXTENSION_SATELLITES = {
+    EXTENSIONS[1]: (
+        ("tools/plan_blocks.py", None),
+        ("tests/tools/test_plan_blocks.py", None),
+        ("docs/runbooks/worktree-sessions.md", "## 4. Applying a plan's blocks"),
     )
 }
 
 # process.md's word budget, counted as the budget check counts words: whitespace-split tokens.
-PROCESS_WORDS = 11_250
+PROCESS_WORDS = 11_750
 # The starter's document check. The pack's tests load it by its path and run it as `python3 -I <path>`, since they
 # cannot import the starter as a package.
 DOC_BUDGETS = STARTER / "tools" / "doc_budgets.py"
@@ -556,6 +571,18 @@ def without_section(text: str, heading: str) -> str:
     if span is None:
         raise ValueError(f"no section '{heading}'")
     return "".join(lines[: span[0]] + lines[span[1] :])
+
+
+def without_satellites(root: Path, deleted: tuple[str, ...]) -> None:
+    """Remove from the copy of the starter at `root` what goes with each deleted extension besides its section
+    (`EXTENSION_SATELLITES`): the file whole, or the one section of it that serves the extension (`without_section`)."""
+    for heading in deleted:
+        for name, section in EXTENSION_SATELLITES.get(heading, ()):
+            path = root / name
+            if section is None:
+                path.unlink()
+            else:
+                path.write_text(without_section(path.read_text(encoding="utf-8"), section), encoding="utf-8")
 
 
 def dangling_references(root: Path, deleted: tuple[str, ...]) -> list[str]:
@@ -1358,6 +1385,16 @@ def test_process_headings_are_the_contract():
             ("docs/planted.md", "nothing is pulled during the run window"),
             "still carries 'run window' of a deleted section",
         ),
+        (
+            EXTENSIONS[1:],
+            ("docs/process.md", "a block is proven in the overlay"),
+            "still carries 'overlay' of a deleted section",
+        ),
+        (
+            EXTENSIONS[1:],
+            ("docs/planted.md", "run tools/plan_blocks.py check on the report"),
+            "still carries 'plan_blocks' of a deleted section",
+        ),
     ],
     ids=[
         "measurement-deleted",
@@ -1374,14 +1411,18 @@ def test_process_headings_are_the_contract():
         "gates-from-bounds-planted-elsewhere",
         "gates-from-bounds-hyphenated-planted-elsewhere",
         "run-window-planted-elsewhere",
+        "overlay-planted-in-the-core",
+        "tool-planted-elsewhere",
     ],
 )
 def test_extension_deletion_leaves_no_dangling_reference(tmp_path, deleted, plant, expected):
-    """Each extension deleted from a scratch copy of the starter, then both: nothing left points at what went. Each
-    planted case leaves one trace of the deleted measurement extension — a link in the core or in another file, its
-    heading text, its anchor as bare text, a trigger number of its own or a range ending in one, the bare range 7–9 or
-    the name of one of its rules (Gates from bounds, the run window) — and the check must name that trace; a range that
-    only contains those digits (17–95) is no trace."""
+    """Each extension deleted from a scratch copy of the starter, then both: nothing left points at what went. The
+    overlay extension goes with its satellites (`without_satellites`), as ADOPTING.md has an adopter delete them. Each
+    planted case leaves one trace of a deleted extension — for the measurement extension a link in the core or in
+    another file, its heading text, its anchor as bare text, a trigger number of its own or a range ending in one, the
+    bare range 7–9 or the name of one of its rules (Gates from bounds, the run window); for the overlay extension the
+    word overlay in the core or the tool's name in another file — and the check must name that trace; a range that only
+    contains those digits (17–95) is no trace."""
     root = tmp_path / "starter"
     shutil.copytree(STARTER, root, ignore=shutil.ignore_patterns(*SKIPPED_DIRS))
     process = root / "docs" / "process.md"
@@ -1396,12 +1437,33 @@ def test_extension_deletion_leaves_no_dangling_reference(tmp_path, deleted, plan
     for heading in deleted:
         text = without_section(text, heading)
     process.write_text(text, encoding="utf-8")
+    without_satellites(root, deleted)
     assert section_headings(text) == [heading for heading in PROCESS_HEADINGS if heading not in deleted]
     problems = dangling_references(root, deleted)
     if expected is None:
         assert not problems, "references left dangling by the deletion:\n" + "\n".join(problems)
     else:
         assert any(expected in problem for problem in problems), problems
+
+
+def test_the_overlay_extension_goes_with_its_three_satellites(tmp_path):
+    """With the overlay extension's section cut and its satellites left in place, the check names those three files
+    and no other, so each satellite is a file that deleting the extension must take; and ADOPTING.md, which tells an
+    adopter to delete them, names each of the three and the runbook's section by its title."""
+    root = tmp_path / "starter"
+    shutil.copytree(STARTER, root, ignore=shutil.ignore_patterns(*SKIPPED_DIRS))
+    process = root / "docs" / "process.md"
+    process.write_text(without_section(process.read_text(encoding="utf-8"), EXTENSIONS[1]), encoding="utf-8")
+    named = {problem.split(":", 1)[0] for problem in dangling_references(root, EXTENSIONS[1:])}
+    satellites = {name for name, _ in EXTENSION_SATELLITES[EXTENSIONS[1]]}
+    assert named == satellites == {
+        "tools/plan_blocks.py",
+        "tests/tools/test_plan_blocks.py",
+        "docs/runbooks/worktree-sessions.md",
+    }
+    adopting = ADOPTING.read_text(encoding="utf-8")
+    for name in sorted(satellites) + ["Applying a plan's blocks"]:
+        assert name in adopting, f"ADOPTING.md does not name '{name}'"
 
 
 def test_process_within_budget():

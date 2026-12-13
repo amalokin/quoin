@@ -14,9 +14,12 @@ work goes on under the implementation class where it once stopped ([`the-two-ses
 tells it). A seat is never briefed to economise: one told to be efficient declined to judge the one formula of an item
 that was wrong, and a second review of the same package found it ([`plans`](plans.md)). One table binds the models
 because no one place did: a seat's model was to change by a one-line edit, yet its name stood at many sites (process.md
-§Model policy, The binding table; The seats). And what the sessions cost is read, not guessed: the split's projection
-came from the sessions' own transcripts, so each planning and implementation pull request carries a cost line read from
-the same source, and the policy's recheck reads those lines (process.md §Model policy, Review of this policy).
+§Model policy, The binding table; The seats). The table binds the implementers too: left to each dispatch, they ran on
+the cheapest model where a plan carried the code and on the orchestrator's own where it carried none, so their row names
+a default and a second model for the tasks a plan marks hard (process.md §Model policy, The binding table; Dispatch).
+And what the sessions cost is read, not guessed: the split's projection came from the sessions' own transcripts, so each
+planning and implementation pull request carries a cost line read from the same source, and the policy's recheck reads
+those lines (process.md §Model policy, Review of this policy).
 
 ## Files
 
@@ -43,8 +46,8 @@ the same source, and the policy's recheck reads those lines (process.md §Model 
 - [`adversarial-gates`](adversarial-gates.md) — the gate's row, and the reviewer seat in gate mode.
 - [`the-two-session-loop`](the-two-session-loop.md) — its sessions are the classes, and its plan check lists both seat
   types.
-- [`subagent-driven-development`](subagent-driven-development.md) — each dispatch names the least capable model for its
-  role.
+- [`subagent-driven-development`](subagent-driven-development.md) — each dispatch names its model: an implementer's from
+  the table's row, a reviewer's the least capable that carries the role.
 - [`handoffs-and-monitors`](handoffs-and-monitors.md) — the monitors-and-guides row.
 - [`working-with-the-owner`](working-with-the-owner.md) — the pull request lists provisional rulings and skipped seats.
 - `tools/session_cost.py` and the harness's session transcripts — the cost line.
@@ -55,13 +58,13 @@ the same source, and the policy's recheck reads those lines (process.md §Model 
 
 - **The default.** The table as the starter ships it: each role at the model its row binds, the seats pinned in their
   files.
-- **Rebound at adoption.** An environment that does not offer a default binds the seats and the planning class to the
-  strongest model it offers, in the table and the seat files (process.md §Model policy, The binding table; ADOPTING.md,
-  step 6).
-- **One model for every role.** A host offered a single model binds the classes and the seats to it. The stand-in is
-  then the model that failed, so the ladder ends at the first failure and the session stops and flags the round as the
-  owner's (process.md §Adversarial review protocol, The gate transitions); the split still earns its keep in the hard
-  stop and the fresh context.
+- **Rebound at adoption.** An environment that does not offer a default binds the seats and both session classes to the
+  strongest model it offers, in the table and the seat files, and any other row to a model it offers that carries the
+  role (process.md §Model policy, The binding table; ADOPTING.md, step 6).
+- **One model for every role.** A host offered a single model binds the classes, the seats and every other row to it, so
+  that a task marked hard takes the same model as any other. The stand-in is then the model that failed, so the ladder
+  ends at the first failure and the session stops and flags the round as the owner's (process.md §Adversarial review
+  protocol, The gate transitions); the split still earns its keep in the hard stop and the fresh context.
 
 ## Grafting
 

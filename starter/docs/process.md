@@ -124,12 +124,24 @@ is the owner's). The operating detail is [docs/runbooks/worktree-sessions.md](ru
    - Plan-level rulings are numbered `R-<item>-<n>`, each with its rationale and its cost if wrong, and are mirrored
      into the design doc's decision log. The plan names its gate record by link.
    - Survey with scripts, and read slices of large dumps rather than the dumps.
+   - **The plan decides; the implementers write the code.** Each task gives what an implementer cannot decide alone: its
+     files; its interfaces, by name and signature; the rulings and pinned facts it builds on; its acceptance criteria —
+     the behaviours and the tests that observe them, by name, the golden or reference-comparison checks, a coverage
+     claim's mutation check, a pre-registered gate; and its difficulty, *routine* or *hard*, with the reason (§Model
+     policy, Dispatch). A task is one implementer's work; a larger one is split. The plan carries code only where its
+     exact text is the decision — a formula, an estimator, a format, the core of a hard algorithm — as a **binding
+     block**, named so with its path and its reason: a whole file that holds the bound text alone, which the task's
+     other code imports, put in place unchanged. A signature a task gives binds its names and types; other code in a
+     plan is a sketch and binds nothing.
+   - An unknown the plan rests on is settled first by a spike or a benchmark in a scratch copy: its finding is a pinned
+     fact with the command that printed it, and its code, never committed, is not the item's.
 4. **Adversarial design review.** The adversarial gate after `git fetch origin`, scoped so the design doc is in the
-   reviewed diff (§Adversarial review protocol, Scopes), with focus text pointing at the design doc and the plan and
-   putting the criterion test to each anchor and acceptance criterion. Judge every finding against the ground truth:
-   **incorporate or dismiss, each with a recorded ruling** in the design doc's decision log, and amend the plan. The log
-   records each round and whether a re-gate follows ([the gate transitions](#the-gate-transitions)); none is left
-   pending at the hard stop. Findings the session cannot adjudicate with data or logic escalate to the owner.
+   reviewed diff (§Adversarial review protocol, Scopes), with focus text pointing at the design doc and the plan,
+   putting the criterion test to each anchor and acceptance criterion and checking each task for what stage 3 has it
+   give. Judge every finding against the ground truth: **incorporate or dismiss, each with a recorded ruling** in the
+   design doc's decision log, and amend the plan. The log records each round and whether a re-gate follows
+   ([the gate transitions](#the-gate-transitions)); none is left pending at the hard stop. Findings the session cannot
+   adjudicate with data or logic escalate to the owner.
 
 **Hard stop.** The planning session ends by opening the **planning PR**: the plan with its row in the plans index
 ([docs/plans/README.md](plans/README.md); §Doc taxonomy, the Plan row), the design doc with its rulings and gate rows,
@@ -155,16 +167,22 @@ list shows both seat types. If any of these fails, stop and tell the owner what 
 write, extend or replace a plan; it edits one only as the record freeze allows (§Canonical and pointer sites). Then
 branch `feature/<slug>` off `origin/main`.
 
-5. **Implement.** `superpowers:subagent-driven-development` against the plan; TDD; the fast suite
-   (`{{TEST_COMMAND}}`) and the checks AGENTS.md names green throughout — implementers run the touched test files, and
-   the orchestrator runs the full fast suite in the background beside each task review and gates the next dispatch on
-   it. The orchestrator monitors progress and analyses intermediate results rather than delegating blind. A
-   subagent's report is a claim: before acting on it the orchestrator checks the part that matters itself (the tree
-   state, the named tests, the fact a later task will build on). A concern the report raises is a finding: the
-   orchestrator rules it — incorporated, dismissed or left for later with a destination — before the work goes on to a
-   review or a gate. The **counsel triggers** apply throughout. Work the plan does not cover — a new task, module or
-   interface — is planning: stop and flag it. Fix waves that implement ruled findings are part of the loop. The SDD
-   ledger lives in `.superpowers/sdd/<date-slug>/` (the plan's file name without `.md`), local and untracked
+5. **Implement.** `superpowers:subagent-driven-development` against the plan; TDD; the fast suite (`{{TEST_COMMAND}}`)
+   and the checks AGENTS.md names green throughout — implementers run the touched test files, and the orchestrator runs
+   the full fast suite in the background beside each task review and gates the next dispatch on it. The orchestrator
+   monitors progress and analyses intermediate results rather than delegating blind. A subagent's report is a claim:
+   before acting on it the orchestrator checks the part that matters itself (the tree state, the named tests, the fact a
+   later task will build on). A concern the report raises is a finding: the orchestrator rules it — incorporated,
+   dismissed or left for later with a destination — before the work goes on to a review or a gate. The **counsel
+   triggers** apply throughout. Work the plan does not cover — a new task, module or public interface — is planning:
+   stop and flag it. The code and tests inside a planned task are the task's own, a test or a helper the plan does not
+   name included, and a defect in them is a finding for a fix round; a binding block (stage 3) is put in place
+   unchanged, and a defect in one that data does not settle goes to counsel (trigger 2), whose ruling rewrites the block
+   in place (§Model policy, Records), or, where the correction changes what the item certifies, is trigger 6's. An
+   implementer's brief is its task — the task's text, the interfaces, rulings and pinned facts it builds on, the
+   commands it runs and the limits AGENTS.md sets on what an agent runs — never the plan or the design whole, and the
+   implementer reads only the code its task touches. Fix waves that implement ruled findings are part of the loop. The
+   SDD ledger lives in `.superpowers/sdd/<date-slug>/` (the plan's file name without `.md`), local and untracked
    (gitignored), kept and never deleted, holding the rulings (§Model policy, Records); everything durable from it is
    promoted into the design doc's decision log and the item's report.
 6. **Final adversarial review.** With every change committed (`git status --short` clean, stage 7's records included
@@ -400,14 +418,14 @@ CLAUDE.md's Status carries the current state — what is in flight, what is open
 design header carries neither a figure nor a ruling. Before editing a claim, grep every doc — CLAUDE.md, AGENTS.md,
 README, `docs/` (the plans and handoffs reported, edited only as the record freeze allows), the tests' docstrings — for
 its distinctive numbers and phrases, list every hit as a site in the task's brief and the PR, and anchor edits by quoted
-text, never by line number. A changed rule, decision or ruling is **rewritten in place**: it keeps its id and states
-the current rule only — no dated "amended", "superseded" or "overturned" note, no old wording beside the new — and the
-change, its date and its reason go in the decision log's row where a suitable log exists (git holds the rest); a log
-row is never edited (§I); contradictory live text is a bug a reviewer flags. **The record freeze:** a certification
-report is frozen at its merge — one banner under its title, pointer lines at the head of a section a later item
-amended, no row edited; a plan or handoff gets a banner and an index row, a plan also the in-place rewrite of a plan
-ruling or pinned fact when a ruling of the loop amends the parameter it sets (§Model policy, Records), and a standing
-handoff its re-pin (§Handoff economics) — nothing else.
+text, never by line number. A changed rule, decision or ruling is **rewritten in place**: it keeps its id and states the
+current rule only — no dated "amended", "superseded" or "overturned" note, no old wording beside the new — and the
+change, its date and its reason go in the decision log's row where a suitable log exists (git holds the rest); a log row
+is never edited (§I); contradictory live text is a bug a reviewer flags. **The record freeze:** a certification report
+is frozen at its merge — one banner under its title, pointer lines at the head of a section a later item amended, no row
+edited; a plan or handoff gets a banner and an index row, a plan also the in-place rewrite of a plan ruling, pinned fact
+or binding block when a ruling of the loop amends what it sets (§Model policy, Records), and a standing handoff its
+re-pin (§Handoff economics) — nothing else.
 
 ## Model policy
 
@@ -431,17 +449,20 @@ Each role's model is bound here, and the two seat files' frontmatter carry their
 | Second whole-branch review | `opus`, max effort: a general-purpose subagent on the reviewer seat's package at stage 6 | none — listed in the PR as not run | named on the dispatch |
 | Monitors and guides | `sonnet`, default effort | — (named per dispatch) | named on the dispatch |
 | Adversarial gate | the Codex CLI's configured default | the reviewer seat in gate mode | the CLI's own configuration |
-| Implementers and task reviewers | the least capable model that carries the role | — (named per dispatch) | named on every dispatch |
+| Implementers and fix waves | `sonnet`; `opus` for a task the plan marks hard | — | named on every dispatch |
+| Task reviewers, their re-reviews and research fan-out | the least capable model that carries the role | — (named per dispatch) | named on every dispatch |
 
 A default the environment does not offer is **rebound at adoption**, in this table and the seat files: the seats and
-both session classes to the strongest model offered. The two-class split still earns its keep, since its value is the
-hard stop at the plan and the fresh context, not only the model. A bound model that fails **at run time** takes its
-stand-in by [the gate transitions](#the-gate-transitions), which also say where the ladder ends, and an implementation
-session lists in its PR what no seat reviewed. The two cases stay apart. Changing a binding is two edits by PR, the
-seat file and this table; no other site names a model, though a record of what ran — a cost line, a log's row — repeats
-the identifier it found and binds nothing. An orchestrator's effort is pinned at launch, since settings cannot pin max
-effort, and the owner confirms `/effort` at the session's start — a slash command the session cannot type. A session
-asked for work that belongs to the other class says so before it starts.
+both session classes to the strongest model offered, any other row to a model the environment offers that carries the
+role; the implementers' row names two models where the environment offers two that carry the work, the second the
+stronger, and where it does not names one, which serves a hard task too. The two-class split still earns its keep, since
+its value is the hard stop at the plan and the fresh context, not only the model. A bound model that fails **at run
+time** takes its stand-in by [the gate transitions](#the-gate-transitions), which also say where the ladder ends, and an
+implementation session lists in its PR what no seat reviewed. The two cases stay apart. Changing a binding is two edits
+by PR, the seat file and this table; no other site names a model, though a record of what ran — a cost line, a log's row
+— repeats the identifier it found and binds nothing. An orchestrator's effort is pinned at launch, since settings cannot
+pin max effort, and the owner confirms `/effort` at the session's start — a slash command the session cannot type. A
+session asked for work that belongs to the other class says so before it starts.
 
 ### The seats
 
@@ -489,8 +510,10 @@ counsel clause bind both session classes.
 file, a committed artefact or a certified reference, under a ruling that already says which source wins (a reviewer's
 claim against a committed artefact is not a second source: the artefact settles it); and on a question the plan leaves
 open when no later task in the item builds on the answer. Both kinds are recorded as the orchestrator's and go to the
-reviewer seat at stage 6. Each of the following goes to counsel when it happens, and the ruling is recorded as
-counsel's. Scope and anchors are the owner's (trigger 6).
+reviewer seat at stage 6. How a task's code meets the interfaces and criteria its plan sets — a data structure, a
+helper, a test the plan does not name — is no open question: it is the implementer's, and the task review judges it.
+Each of the following goes to counsel when it happens, and the ruling is recorded as counsel's. Scope and anchors are
+the owner's (trigger 6).
 
 1. A gate finding no stage-6 seat will see — a re-gate after the whole-branch review, or any gate round when the
    stage-6 seats cannot run — when data does not settle it or when the orchestrator would dismiss it at medium severity
@@ -522,13 +545,14 @@ gate-mode call is logged as a gate round, with no trigger.
 as it is made, with its tier or trigger; at the item's close the durable ones are promoted to the design's decision log
 (counsel's marked as counsel's, stand-ins' as provisional), and a ruling that amends a plan parameter is also written
 into the plan's decision record as it is made — the plan ruling or pinned fact rewritten in place and marked as whose
-ruling it is — so the plan's readers see the current parameter. The **seat log** — every seat call with its seat, its
-trigger and what it changed (rulings made, findings by severity), and every provisional ruling and skipped seat — lives
-in the PR description and is copied into the design's decision log as the row "Seat log — ‹the session›", so it outlives
-the session; it moves to the companion log when the wave closes. The PR's "rulings made in the owner's place" are the
-tier-1 rulings on open questions, the orchestrator's dismissals, each default taken under the owner's blanket approval
-and, in a planning PR, each rule of session conduct the plan adds to this document's, marked new; a tier-1 reading of a
-value from a committed source is listed, not reviewed.
+ruling it is — so the plan's readers see the current parameter; a binding block that a ruling of the loop corrects (§II,
+stage 5) is rewritten in place and marked the same way. The **seat log** — every seat call with its seat, its trigger
+and what it changed (rulings made, findings by severity), and every provisional ruling and skipped seat — lives in the
+PR description and is copied into the design's decision log as the row "Seat log — ‹the session›", so it outlives the
+session; it moves to the companion log when the wave closes. The PR's "rulings made in the owner's place" are the tier-1
+rulings on open questions, the orchestrator's dismissals, each default taken under the owner's blanket approval and, in
+a planning PR, each rule of session conduct the plan adds to this document's, marked new; a tier-1 reading of a value
+from a committed source is listed, not reviewed.
 
 ### The cap
 
@@ -541,11 +565,12 @@ lists anything still open as the owner's.
 
 ### Dispatch
 
-**Other subagents** — implementers, task reviewers, fix waves, research fan-out — take the binding table's last row:
-the least capable model that can carry the role, chosen per dispatch and named on it. They inherit the session's
-effort. A stuck implementer is retried within those models or goes to counsel (trigger 4), never to an implementer on
-the seats' model. Second opinions go through the seats: a counsel package when a trigger fires, the
-reviewer seat at stage 6.
+**Other subagents** take the binding table's last two rows, the model named on every dispatch: an implementer its row's
+default, or the row's model for a hard task where the plan marks the task hard (§II, stage 3); a fix wave the model of
+the hardest task whose code it touches; a task reviewer, its re-review or a research fan-out the least capable model
+that can carry the role, chosen per dispatch. They inherit the session's effort. A stuck implementer is retried within
+the implementers' models or goes to counsel (trigger 4), never to an implementer on a model its row does not name.
+Second opinions go through the seats: a counsel package when a trigger fires, the reviewer seat at stage 6.
 
 **One subagent at a time.** This is the owner's standing gate on parallel dispatch: the owner, not an agent, decides
 when work fans out, so running subagents concurrently needs the owner to name that fan-out in the session. The reviewer
@@ -694,19 +719,20 @@ results document keeps its exception, the numbers living there before counsel ru
 written at a canonical or pointer site without a counsel ruling reopens the model policy at the owner's review (§Model
 policy, Dispatch).
 
-## Extension — plans verified in an overlay
+## Extension — binding blocks verified in an overlay
 
-*Adopt this extension when plans carry their code as file blocks and the planning session should prove the blocks
-before the planning PR; otherwise delete it whole, with [tools/plan_blocks.py](../tools/plan_blocks.py), its tests and
-the worktree runbook's section on applying a plan's blocks.*
+*Adopt this extension when plans carry binding blocks (§II, stage 3) and the planning session should prove them before
+the planning PR; otherwise delete it whole, with [tools/plan_blocks.py](../tools/plan_blocks.py), its tests and the
+worktree runbook's section on applying a plan's blocks.*
 
-At stage 3 (§II), the plan's code blocks may be verified before the planning PR by extracting them into a scratch copy
-of the repository — the overlay — and running the formatters, the lint, the type checks and the suite there, the
-fixtures the plan pins built there by the plan's own tools; nothing from the copy is committed, and the hard stop is
-unchanged. A plan's code is a set of file blocks under its task headings — a `**File:**` marker line naming the path
-and whether the block is a whole file or a unified diff against `main`, then a fenced block — which
-[tools/plan_blocks.py](../tools/plan_blocks.py) lists, extracts, checks, regenerates and verifies. A plan written in an
-overlay is generated by the tool's `regen` and proven by its `verify`, so a block that does not apply is a plan defect
-to flag, never one to patch by hand. The orchestrator runs `check` on every DONE report, and the design gate's focus
-text names the overlay's path. The operating detail is
+A plan's binding blocks are file blocks under its task headings — a `**File:**` marker line naming the path and that the
+block is a whole file, then a fenced block — which [tools/plan_blocks.py](../tools/plan_blocks.py) lists, extracts,
+checks, regenerates and verifies; a fence without the marker line is no block. `check` compares a whole file, so a file
+a binding block writes holds nothing an implementer adds (§II, stage 3). At stage 3 (§II) the binding blocks may be
+verified before the planning PR by extracting them into a scratch copy of the repository — the overlay — and running the
+formatters, the lint, the type checks and the tests that cover them there; nothing from the copy is committed, and the
+hard stop is unchanged. A block written in an overlay is generated by the tool's `regen` and proven by its `verify`, so
+a block that does not apply is a plan defect to flag, never one to patch by hand; a block that a ruling of the loop
+rewrites (§Model policy, Records) is proven and checked again. The orchestrator runs `check` on every DONE report of a
+task that carries blocks, and the design gate's focus text names the overlay's path. The operating detail is
 [docs/runbooks/worktree-sessions.md](runbooks/worktree-sessions.md), its section on applying a plan's blocks.
