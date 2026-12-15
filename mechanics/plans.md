@@ -23,8 +23,9 @@ made the implementation the checking of a copy, and a gap in the planner's own t
 since no one in the session could touch a block. Plans that carried no code and settled less moved the deciding to the
 implementers and to counsel, on a stronger model and in long contexts. So a task gives its interfaces, its acceptance
 criteria and its difficulty with the reason, binds text only where the text is the decision, and rests on no unknown
-that a spike could have settled first; the design gate checks each task for it (process.md §II, stages 3 and 4). The
-rule has one item's record behind it, which shows that it can be worked to and measures nothing.
+that a spike could have settled first, one that a subagent writes and runs while the planner decides; the design gate
+checks each task for it (process.md §II, stages 3 and 4). The rule has one item's record behind it, which shows that it
+can be worked to and measures nothing.
 
 ## Files
 

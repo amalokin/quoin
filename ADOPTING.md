@@ -148,7 +148,7 @@ instantiates the setup handoff by a second, small one once the first has merged;
     [kickoff-planning-session.md](starter/docs/skeletons/kickoff-planning-session.md) from `docs/skeletons/` into it,
     then fills its `‹…›` blanks there: the item (the roadmap's first), its slug and the Launch line's model, read from
     the binding table. The skeletons stay templates and are never edited in place. The owner launches the session as the
-    table says, `claude --model ‹that model› --effort max`, confirms `/effort` reads max and pastes the kickoff. It is a
+    table says, `claude --model ‹that model› --effort xhigh`, confirms `/effort` reads xhigh and pastes the kickoff. It is a
     session of the planning class (process.md §I), and the kickoff drives all of it: the ideation pass that writes the
     first item's design doc, since none exists yet, then the plan, the design gate and the hard stop at the planning
     pull request (process.md §II, stages 3 and 4 and the hard stop). When the first item's methods may already be in
@@ -169,7 +169,7 @@ supply is a fill comment.
 | `{{PACKAGE}}` | The code's top-level package or service directory. Stands in `AGENTS.md`'s project structure. Filled in step 2; a repository with no code yet names the directory its code will have. | `orders` |
 | `{{TEST_COMMAND}}` | The command that runs the fast suite, which runs the starter's `tests/` too, with pytest ([SETUP.md](SETUP.md), item 6). Stands in `README.md`, `AGENTS.md` and `docs/process.md`'s implementation session. Filled in step 2. | `pytest -q` |
 | `{{LINT_COMMAND}}` | The command for lint, formatting and the other static checks. Stands in `README.md` and `AGENTS.md`. Filled in step 2. | `ruff check .` |
-| `{{INTERPRETER}}` | The command that runs the repository's own Python tools, `-I` following it: the document check, the literature tool, the plan-blocks tool and the cost tool. Stands in `AGENTS.md`, `README.md`, the runbooks, the paper queue, the setup handoff and `docs/process.md`'s Budgets. Filled in step 2; the tools need Python 3.9 or later whatever the project's language. | `python3` |
+| `{{INTERPRETER}}` | The command that runs the repository's own Python tools, `-I` following it: the document check, the literature tool, the plan-blocks tool and the cost tool; the gate's launcher runs its package check under the `python3` on the path. Stands in `AGENTS.md`, `README.md`, the runbooks, the paper queue, the setup handoff and `docs/process.md`'s Budgets. Filled in step 2; the tools need Python 3.9 or later whatever the project's language. | `python3` |
 | `{{QUOIN_VERSION}}` | The pack's tag and the commit it names. Stands in `docs/process-log.md` (the Provenance and the first row of the decision log), `docs/roadmap.md` (the standing decision) and `docs/handoffs/HANDOFF-research-setup.md` (the Provenance line). Filled in step 8, and never at a status site (the Status of CLAUDE.md, the roadmap's status paragraphs and Now and next), where a commit hash fails the document check. | `v0.1.0 (commit 1a2b3c4)` |
 
 ## Path B — an existing repository: the fusion session
@@ -185,8 +185,8 @@ decision the session makes.
 
 To open the session, clone the pack beside the host at a release tag. Launch a session in the host as the binding table
 in [starter/docs/process.md](starter/docs/process.md) (§Model policy) launches the planning class,
-`claude --model ‹the table's model for the ideation and planning orchestrator› --effort max`, with the owner
-confirming `/effort` reads max, and paste the prompt below, filling its one blank, `‹path›`, with where the pack is
+`claude --model ‹the table's model for the ideation and planning orchestrator› --effort xhigh`, with the owner
+confirming `/effort` reads xhigh, and paste the prompt below, filling its one blank, `‹path›`, with where the pack is
 cloned.
 
 ```
@@ -236,7 +236,7 @@ notes below, and is copied as the pack's: a citation in it is no reference into 
 | The host's quality gates as the fast suite | One fast suite and the checks AGENTS.md names, green throughout implementation and before every review (process.md §II, stages 5 and 6) |  |
 | The PR review as the owner's gate | Every change lands by feature branch and a pull request the owner reviews; nothing goes to `main` directly (process.md §Purpose and principles) |  |
 | The models available and the seats' binding | The binding table's defaults; a default the environment does not offer is rebound at adoption, in the table and the seat files (process.md §Model policy, The binding table) |  |
-| Codex's availability | The adversarial gate runs through the Codex plugin; without it the reviewer seat in gate mode runs the round (process.md §Adversarial review protocol, The gate transitions) |  |
+| Codex's availability | The adversarial gate runs through the Codex plugin; without it the gate's stand-in runs the round (process.md §Adversarial review protocol, The gate transitions) |  |
 | Budgets on or off | On: the document check over `docs/doc-budgets.json` (process.md §Budgets; ADOPTING.md's Budgets note) |  |
 | The id registry on or off | On: `docs/id-registry.md` maps every decision series to its document and anchors (process.md §Doc taxonomy) |  |
 | The handoff threshold | About thirty minutes serial (process.md §Conventions; §Handoff economics) |  |

@@ -2,7 +2,7 @@
 
 ## Launch
 
-This is an implementation-class session, the class that picks up a handoff's results, launched with `claude --model ‹the implementation class's model, process.md §Model policy, the binding table› --effort max`, the owner confirming `/effort` reads max; if the work asked of you belongs to the planning class, say so before you start (process.md §Model policy).
+This is an implementation-class session, the class that picks up a handoff's results, launched with `claude --model ‹the implementation class's model, process.md §Model policy, the binding table› --effort xhigh`, the owner confirming `/effort` reads xhigh; if the work asked of you belongs to the planning class, say so before you start (process.md §Model policy).
 
 ## The results
 

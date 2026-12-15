@@ -2,7 +2,7 @@
 
 ## Launch
 
-This is an implementation-class session, launched with `claude --model ‹the implementation class's model, process.md §Model policy, the binding table› --effort max`, the owner confirming `/effort` reads max; if the work asked of you belongs to the planning class, say so before you start (process.md §Model policy).
+This is an implementation-class session, launched with `claude --model ‹the implementation class's model, process.md §Model policy, the binding table› --effort xhigh`, the owner confirming `/effort` reads xhigh; if the work asked of you belongs to the planning class, say so before you start (process.md §Model policy).
 
 ## The item and its plan
 
@@ -22,7 +22,7 @@ Then cut `feature/‹slug›` from `origin/main` (process.md §II, Implementatio
 
 ## Implement (stage 5)
 
-Implement the plan with `superpowers:subagent-driven-development` and TDD, the fast suite and the checks `AGENTS.md` names green throughout, one subagent at a time unless the owner names a fan-out; brief each implementer with its task as stage 5 says and name its model as Dispatch says; check a subagent's report before acting on it, rule each concern it raises before the work goes on, send a defect in an implementer's code back as a fix round and one in a binding block where stage 5 sends it, and stop and flag work the plan does not cover (process.md §II, stage 5; §Model policy, Dispatch).
+Implement the plan with `superpowers:subagent-driven-development` and TDD, the fast suite and the checks `AGENTS.md` names green throughout, one subagent at a time unless the owner names a fan-out; brief each implementer with its task as stage 5 says and name its model and effort as Dispatch says; check a subagent's report before acting on it, rule each concern it raises before the work goes on, send a defect in an implementer's code back as a fix round and one in a binding block where stage 5 sends it, and stop and flag work the plan does not cover (process.md §II, stage 5; §Model policy, Dispatch).
 
 ## The SDD ledger
 
@@ -30,7 +30,7 @@ Keep the ledger in `.superpowers/sdd/`, local, untracked and never deleted; writ
 
 ## The seats and the counsel triggers
 
-Call `counsel` whenever a counsel trigger fires and `reviewer` at stage 6, each by agent type with no model parameter and a written package laid out as `docs/skeletons/counsel-package.md` or `docs/skeletons/reviewer-package.md` (process.md §Model policy, Counsel triggers; The seats).
+Call `counsel` whenever a counsel trigger fires and `reviewer` at stage 6, each by agent type with no model parameter, the effort named only where its row raises it, and a written package laid out as `docs/skeletons/counsel-package.md` or `docs/skeletons/reviewer-package.md` (process.md §Model policy, Counsel triggers; The seats).
 
 ## Final review (stage 6)
 

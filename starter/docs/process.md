@@ -46,7 +46,7 @@ implementation starts). Work happens on a feature branch, PR-gated like everythi
 *directional* in their header **must** get an ideation pass (updating the doc, resolving its open questions) before
 the item is planned; *implementable* docs may go straight to the planning session. Ideation is owner-interactive: it
 runs as a main session of the planning class (§Model policy) and, like every session of that class, ends at its PR; it
-implements only what the owner sanctions in that session.
+implements only what the owner sanctions in that session, and settles an unknown by a spike as stage 3 does (§II).
 
 **The house shape of a design doc** (its skeleton: [docs/skeletons/design.md](skeletons/design.md)): a **header** within
 its budget (§Budgets) — the roadmap item, the dates (written, last updated), the depth marker, one status per wave in
@@ -133,8 +133,12 @@ is the owner's). The operating detail is [docs/runbooks/worktree-sessions.md](ru
      block**, named so with its path and its reason: a whole file that holds the bound text alone, which the task's
      other code imports, put in place unchanged. A signature a task gives binds its names and types; other code in a
      plan is a sketch and binds nothing.
-   - An unknown the plan rests on is settled first by a spike or a benchmark in a scratch copy: its finding is a pinned
-     fact with the command that printed it, and its code, never committed, is not the item's.
+   - An unknown the plan rests on is settled first by a spike, a prototype or a benchmark in a scratch copy. The session
+     writes none of that code itself, in a file or in a brief: a subagent (the binding table's Spikes row) writes and
+     runs it, briefed with the question, the result that would settle it and the run's limits, and returns the finding,
+     the command that printed it and the script's path. Its report is a claim (stage 5): the session checks the finding
+     before it becomes a pinned fact with that command; the code, never committed, is not the item's. A survey's script
+     and a binding block's text stay the session's own.
 4. **Adversarial design review.** The adversarial gate after `git fetch origin`, scoped so the design doc is in the
    reviewed diff (§Adversarial review protocol, Scopes), with focus text pointing at the design doc and the plan,
    putting the criterion test to each anchor and acceptance criterion and checking each task for what stage 3 has it
@@ -147,13 +151,13 @@ is the owner's). The operating detail is [docs/runbooks/worktree-sessions.md](ru
 ([docs/plans/README.md](plans/README.md); §Doc taxonomy, the Plan row), the design doc with its rulings and gate rows,
 its Active obligations as the PR opens or closes them (§I) and its series' rows in the id registry
 ([docs/id-registry.md](id-registry.md)), the roadmap's status paragraph set to *planned* with the plan's path and the
-entry's Design line linking the plan, and the queue's update — "Now and next" and CLAUDE.md's Status
-naming the next session (§Roadmap upkeep). The PR's number follows at the status sites and in the plan's index row, by
-one more commit (stage 7). The description lists the rulings made in the owner's place (§Model policy, Records), the
-questions only the owner can answer and the cost line (§Model policy, Review of this policy). The session dispatches no
-implementers and writes no code or tests for the item. Merging the planning PR is the owner's go-ahead to implement. The
-one exception is implementation the owner sanctions in that session, for a change small and contained enough for the
-small-change lane.
+entry's Design line linking the plan, and the queue's update — "Now and next" and CLAUDE.md's Status naming the next
+session (§Roadmap upkeep). The PR's number follows at the status sites and in the plan's index row, by one more commit
+(stage 7). The description lists the rulings made in the owner's place (§Model policy, Records), the questions only the
+owner can answer and the cost line (§Model policy, Review of this policy). The session dispatches no implementers, which
+a spike's subagent (stage 3) is not, and writes no code or tests for the item. Merging the planning PR is the owner's
+go-ahead to implement. The one exception is implementation the owner sanctions in that session, for a change small and
+contained enough for the small-change lane.
 
 **Implementation session — stages 5–8**
 
@@ -173,10 +177,11 @@ branch `feature/<slug>` off `origin/main`.
    monitors progress and analyses intermediate results rather than delegating blind. A subagent's report is a claim:
    before acting on it the orchestrator checks the part that matters itself (the tree state, the named tests, the fact a
    later task will build on). A concern the report raises is a finding: the orchestrator rules it — incorporated,
-   dismissed or left for later with a destination — before the work goes on to a review or a gate. The **counsel
-   triggers** apply throughout. Work the plan does not cover — a new task, module or public interface — is planning:
-   stop and flag it. The code and tests inside a planned task are the task's own, a test or a helper the plan does not
-   name included, and a defect in them is a finding for a fix round; a binding block (stage 3) is put in place
+   dismissed or left for later with a destination — before the work goes on to a review or a gate; one about the task's
+   own code is its task review's to judge, and any other may be left to a review only when that review's brief names it.
+   The **counsel triggers** apply throughout. Work the plan does not cover — a new task, module or public interface — is
+   planning: stop and flag it. The code and tests inside a planned task are the task's own, a test or a helper the plan
+   does not name included, and a defect in them is a finding for a fix round; a binding block (stage 3) is put in place
    unchanged, and a defect in one that data does not settle goes to counsel (trigger 2), whose ruling rewrites the block
    in place (§Model policy, Records), or, where the correction changes what the item certifies, is trigger 6's. An
    implementer's brief is its task — the task's text, the interfaces, rulings and pinned facts it builds on, the
@@ -245,11 +250,11 @@ release, when a watchlist item fires, or on the owner's request.
 
 ### Small-change lane
 
-Typos, one-line bugs, doc corrections: branch → fix → PR. No design doc, no plan, no gates, no ceremony. Judgment
-call; when a "small change" starts growing opinions, it upgrades to the loop (the one-way ratchet) — and the loop
-starts with a planning session, so an implementation session that reaches this point stops and flags it. Work an
-orchestrator did inline that belonged in the loop is declared as such in its PR and gets a retrospective review there
-— a gate round or a seat review — before it lands.
+Typos, one-line bugs, doc corrections: branch → fix → PR. No design doc, no plan, no gates, no ceremony. Judgment call;
+when a "small change" starts growing opinions, it upgrades to the loop (the one-way ratchet) — and the loop starts with
+a planning session, so an implementation session that reaches this point stops and flags it. Work an orchestrator did
+inline that belonged in the loop is declared as such in its PR and gets a retrospective review there — a gate round, or
+a seat review where it changed code — before it lands.
 
 A report's deferred minors may land the same way, as a **chore PR** that "Now and next" queues: an implementation-class
 session checks each against `main`, closes those a named check shows closed — a test, a command, a grep — and lists them
@@ -263,24 +268,24 @@ obligations.
 - **Two entry points, one runtime.** The owner types
   `/codex:adversarial-review [--background] [--base <ref>] [--scope branch] <focus text>`; the slash command is
   user-invocable only, so the orchestrator runs the same runtime from Bash through the launcher,
-  `tools/codex_gate.sh FOCUS_FILE [--scope branch | --base REF]`, which runs the plugin's
-  `codex-companion.mjs adversarial-review` in background mode from the root of its own checkout (a worktree's launcher
-  reviews that worktree); `status` and `result` from the same companion script collect. Everything after the flags is
-  focus text — a stray `--help` runs a review instead of printing usage. The recipe and the gotchas:
+  `tools/codex_gate.sh FOCUS_FILE --base REF`, which runs the plugin's `codex-companion.mjs adversarial-review` in
+  background mode from the root of its own checkout (a worktree's launcher reviews that worktree); `status` and `result`
+  from the same companion script collect. The launcher takes no other option but `--cwd`, since the companion reads one
+  it does not know as focus text and runs the review. The recipe and the gotchas:
   [docs/runbooks/codex-gate.md](runbooks/codex-gate.md).
-- **Waiting on a job.** A background review is waited on with a harness-tracked background poll of `status <job>`
-  until it reads completed or failed — never a detached launch left unread — and the owner is told the job id and that
-  a waiter is armed. A launch that exits non-zero on a quota refusal is the first signal that the round is a seat
-  round ([the gate transitions](#the-gate-transitions)).
+- **Waiting on a job.** A background review is waited on with a harness-tracked background poll of `status <job>` until
+  it reads completed or failed — never a detached launch left unread — and the owner is told the job id and that a
+  waiter is armed. A launch that exits non-zero on a quota refusal, the launcher's own (exit 3) included, is the first
+  signal that the round is the stand-in's ([the gate transitions](#the-gate-transitions)).
 - **Scopes.** Both gates read **committed history only**: `--base <ref>` (and `--scope branch`) diff `<base>...HEAD`,
   and staged, unstaged and untracked work is invisible. Commit before each gate and check that
-  `git diff --stat <base>...HEAD` lists the files the gate is meant to see. From a worktree every gate passes `--base`,
-  since the plugin's branch scope compares against the local `main`, which a fetch never moves (§II, Checkouts). The
-  design gate (stage 4) takes `--base origin/main` when the design doc is on the branch and, when the doc already
-  merged on its own PR, `--base <the commit before that PR merged>`, so the doc is in the reviewed diff; the final
-  gate (stage 6) takes `--base origin/main`; a re-gate takes its base from
-  [the gate transitions](#the-gate-transitions). `--scope working-tree` exists for an informal look at uncommitted
-  work; it is not a gate. Background mode for anything beyond a couple of files. The review reads the diff plus
+  `git diff --stat <base>...HEAD` lists the files the gate is meant to see. Every gate names its base, and the launcher
+  runs none without one, since the plugin's branch scope compares against the local `main`, which a fetch never moves
+  (§II, Checkouts). The design gate (stage 4) takes `--base origin/main` when the design doc is on the branch and, when
+  the doc already merged on its own PR, `--base <the commit before that PR merged>`, so the doc is in the reviewed diff;
+  the final gate (stage 6) takes `--base origin/main`; a re-gate takes its base from
+  [the gate transitions](#the-gate-transitions). `--scope working-tree` exists for an informal look at uncommitted work;
+  it is not a gate. Background mode for anything beyond a couple of files. The review reads its package and
   [AGENTS.md](../AGENTS.md), so AGENTS.md must be current.
 - **The gate package.** The focus text lives in a file (its skeleton:
   [docs/skeletons/gate-focus.md](skeletons/gate-focus.md)) and names its **mandatory reads** — the design sections that
@@ -288,6 +293,14 @@ obligations.
   names the fix commit, lists the areas earlier rounds confirmed and asks for a verdict. It carries no dash-led token:
   the companion reads one as a flag, and the launcher refuses the file. The review states what it read or discloses the
   context it lacked.
+- **The package's size.** The tool sends all it has opened again at every step, so the mandatory reads are a list the
+  launcher weighs (`tools/gate_package.py`): the code that decides the change with its tests, by diff, and the governing
+  sections, by lines; never generated files, data or whole reports. Over the launcher's cap the list keeps what carries
+  the most risk, and the gate's stand-in (the binding table) reads the rest on the same questions, a part of the same
+  round; the round's row says which read what. A list the launcher refuses is the orchestrator's to cut and launch
+  again, no dead round; a round run over another cap or share than the repository's (AGENTS.md), or unmeasured, says so
+  in its row with the reason. Where the launcher finds the tool's allowance too small for the round, the tool is
+  unavailable ([the gate transitions](#the-gate-transitions)).
 - **Document-review variant.** The same gate reviews prose — design docs, explainers, this document; the focus text
   names the questions the document must survive.
 - **Judging.** The orchestrator is the judge, not a stenographer. Each finding → *incorporated* (with the change) or
@@ -307,13 +320,15 @@ the Model policy's cap cite this table instead of restating it.
 |---|---|
 | The gate returns findings | each ruled incorporated or dismissed in the decision log (a finding left for later is dismissed for the round, its destination named); the fix wave is normal commits |
 | A fix wave that changes substance — a rule, a decision, an acceptance criterion, a gate, a tolerance, an interface or code behaviour, in any file — with rounds left under the cap | one more gate round on the wave (`--base` the previous round's commit); substance takes precedence over file type |
-| A fix wave that changes no substance — wording, status sites, links, formatting — whatever the file | a scoped re-review (it receives the findings, their rulings and the wave's diff, and returns each finding addressed or not and any new breakage) by an implementation-class subagent, at the implementation orchestrator's model (the binding table); no gate round |
+| A fix wave that changes no substance — wording, status sites, links, formatting — whatever the file | a scoped re-review (it receives the findings, their rulings and the wave's diff, and returns each finding addressed or not and any new breakage) by an implementation-class subagent, at the implementation orchestrator's model and effort (the binding table); no gate round |
 | The cap (three rounds) is reached | no further round for that gate, whatever later changes; every later change is listed in the PR as ungated with its scoped re-review; a change that touches a ruling goes to counsel; the whole-branch review rules on the wave if it has not yet run |
 | A post-cap fix wave applies a scoped re-review's findings as the review worded them | one confirmation pass by a subagent of the review's class, each fix checked against the review's wording — not a fresh re-review; the pass's own items are applied without a further pass and listed in its row (the cap row's counsel clause still governs one that touches a ruling); a fix the pass finds not applied as worded is redone and confirmed again on that fix alone; the gate's record closes with the pass |
-| A tool round returns neither a finding nor a verdict (refused at launch, killed before any finding, wedged at start) | not a round: cancelled and replaced by one reviewer-seat round in gate mode, which counts once it returns a finding or a verdict; the tool round's captured messages are judged as findings |
-| A seat round in gate mode returns nothing (dies mid-run) | not a round: dispatched once more; dying again, an implementation session gives the package to the stand-in (provisional, listed in the PR) and a planning session waits for the seat; the stand-in returning nothing ends the ladder (the ladder-end row, below) |
+| A tool round returns neither a finding nor a verdict (refused at launch, killed before any finding, wedged at start) | not a round: cancelled, never launched again on the same package, and replaced by one round of the gate's stand-in (the binding table), which counts once it returns a finding or a verdict; the tool round's captured messages are judged as findings |
+| The gate's stand-in dies mid-run, returning nothing | not a round: dispatched once more; dying again, it is unavailable for the round |
+| The gate's stand-in is unavailable | the reviewer seat in gate mode runs the round; where the seat is bound to the same model, or returns nothing too, the ladder ends (the ladder-end row, below) |
+| A round is split between the tool and the stand-in (The package's size) | one round in two parts, which counts once either returns a finding or a verdict; these rows apply to each part alone, so a part that returns neither is run again by the next in its ladder, on that part's package; no fix wave starts and the record stays open until each part has returned or its ladder has ended (the ladder-end row) |
 | A round returned findings and died before its verdict | a round: its findings are judged; the verdict is recorded as absent |
-| The gate's tool is unavailable (quota, outage) | the reviewer seat in gate mode runs the round, which counts; the owner is told |
+| The gate's tool is unavailable (quota, outage, an allowance the launcher refuses) | the gate's stand-in runs the round, which counts; the owner is told |
 | A seat's bound model is unavailable at run time | its stand-in (the binding table) with the same package, the ruling provisional and listed in the PR; in a planning session, planning waits |
 | The stand-in is unavailable too, or is the model that failed | the ladder ends: the session stops the round and flags it as the owner's, in its ledger and last message; a planning session waits for the owner, and an implementation session lists the round in its PR among what no seat reviewed; nothing is ruled in its place |
 | The owner waives the cap for a named round | recorded in the decision log; the round runs and counts |
@@ -442,14 +457,15 @@ Each role's model is bound here, and the two seat files' frontmatter carry their
 
 | Role | Default | Stand-in | Where set |
 |---|---|---|---|
-| Ideation and planning orchestrator | `fable`, max effort | the strongest model offered — an adoption-time rebinding only | at launch: `claude --model <id> --effort max` |
-| Implementation orchestrator | `opus`, max effort | the same | at launch, the same |
-| Counsel | `fable`, max effort | the implementation orchestrator's model, its ruling provisional | `.claude/agents/counsel.md` |
-| Reviewer | `fable`, max effort | the same | `.claude/agents/reviewer.md` |
-| Second whole-branch review | `opus`, max effort: a general-purpose subagent on the reviewer seat's package at stage 6 | none — listed in the PR as not run | named on the dispatch |
+| Ideation and planning orchestrator | `fable`, xhigh effort | the strongest model offered — an adoption-time rebinding only | at launch: `claude --model <id> --effort xhigh` |
+| Implementation orchestrator | `opus`, xhigh effort | the same | at launch, the same |
+| Counsel | `fable`, high effort; xhigh for a call on trigger 6 | the implementation orchestrator's model, its ruling provisional | `.claude/agents/counsel.md` |
+| Reviewer | `fable`, high effort; xhigh where the plan marks a task hard | the same | `.claude/agents/reviewer.md` |
+| Second whole-branch review | `opus`, xhigh effort: a general-purpose subagent on the reviewer seat's package at stage 6 | none — listed in the PR as not run | named on the dispatch |
 | Monitors and guides | `sonnet`, default effort | — (named per dispatch) | named on the dispatch |
-| Adversarial gate | the Codex CLI's configured default | the reviewer seat in gate mode | the CLI's own configuration |
-| Implementers and fix waves | `sonnet`; `opus` for a task the plan marks hard | — | named on every dispatch |
+| Adversarial gate | the Codex CLI's configured default | `opus`, xhigh effort: a general-purpose subagent on the reviewer charter's Gate mode; after it the reviewer seat | the CLI's own configuration; the stand-in named on the dispatch |
+| Spikes | `opus`, xhigh effort | — | named on every dispatch |
+| Implementers and fix waves | `sonnet`; `opus` for a task the plan marks hard; xhigh effort | — | named on every dispatch |
 | Task reviewers, their re-reviews and research fan-out | the least capable model that carries the role | — (named per dispatch) | named on every dispatch |
 
 A default the environment does not offer is **rebound at adoption**, in this table and the seat files: the seats and
@@ -460,28 +476,29 @@ its value is the hard stop at the plan and the fresh context, not only the model
 time** takes its stand-in by [the gate transitions](#the-gate-transitions), which also say where the ladder ends, and an
 implementation session lists in its PR what no seat reviewed. The two cases stay apart. Changing a binding is two edits
 by PR, the seat file and this table; no other site names a model, though a record of what ran — a cost line, a log's row
-— repeats the identifier it found and binds nothing. An orchestrator's effort is pinned at launch, since settings cannot
-pin max effort, and the owner confirms `/effort` at the session's start — a slash command the session cannot type. A
-session asked for work that belongs to the other class says so before it starts.
+— repeats the identifier it found and binds nothing. An orchestrator's effort is pinned at launch, and the owner
+confirms `/effort` at the session's start — a slash command the session cannot type. A session asked for work that
+belongs to the other class says so before it starts.
 
 ### The seats
 
 Two subagent types, defined in [.claude/agents/](../.claude/agents/) with the model and effort pinned in their
 frontmatter and the file-writing tools removed; Bash stays for checks, and the charter forbids writes and commits
-through it. The session itself runs at max effort, so a seat runs at max by inheritance even where a pin were ignored. A
-seat is called whenever its trigger fires — the orchestrator does not weigh whether the call is needed — and is
-dispatched by agent type with no `model` parameter, which would override the pin.
+through it. A seat is called whenever its trigger fires — the orchestrator weighs neither whether the call is needed nor
+how hard it is — and is dispatched by agent type with no `model` parameter, which would override the pin; an `effort`
+parameter overrides it too, and is passed only where the seat's row raises the effort.
 
 | Seat | Agent type | Called |
 |---|---|---|
 | Counsel | `counsel` | When a counsel trigger fires ([Counsel triggers](#counsel-triggers)). |
-| Reviewer | `reviewer` | Stage 6, after the final gate returns: the whole-branch review, which also rules on the gate's findings and on every ruling made during the loop; and, in gate mode (its charter's Gate mode), any gate round the gate's tool cannot run. |
+| Reviewer | `reviewer` | Stage 6, after the final gate returns: the whole-branch review, which also rules on the gate's findings and on every ruling made during the loop; and, in gate mode (its charter's Gate mode), any gate round that neither the gate's tool nor its stand-in can run. |
 
 **The second whole-branch review and the stand-ins.** The second whole-branch reviewer at stage 6 is a general-purpose
 subagent at the binding table's model, briefed with the reviewer charter's Cover and Report sections and given the same
 package. A *stand-in* is a general-purpose subagent at the model the binding table's Stand-in column names, given a
 seat's charter and package when the seat cannot run; its rulings are provisional. Neither is a seat, and neither is
-pinned.
+pinned. Nor is the gate's stand-in, which is given the reviewer charter's Gate mode and the gate's package, and whose
+round counts as the tool's would.
 
 **Rules for a seat call.**
 
@@ -490,7 +507,7 @@ pinned.
   [docs/skeletons/reviewer-package.md](skeletons/reviewer-package.md); a round in gate mode takes the gate's,
   [docs/skeletons/gate-focus.md](skeletons/gate-focus.md)). Seats have tools: they read the repository and run their
   own checks rather than trusting the package.
-- **Full budget, or skipped.** A seat is never briefed to economise.
+- **Full budget, or skipped.** A seat is never briefed to economise; its row sets its effort.
 - **Fresh context.** Every call starts from its package. No seat agent is continued from an earlier call: a resumed
   agent re-reads everything it has seen.
 - **No advisor.** `/advisor` stays off in implementation sessions: each consult re-reads the whole transcript uncached,
@@ -508,20 +525,21 @@ counsel clause bind both session classes.
 
 **The three-tier rule.** The orchestrator rules alone on what data settles: a value or fact readable from a committed
 file, a committed artefact or a certified reference, under a ruling that already says which source wins (a reviewer's
-claim against a committed artefact is not a second source: the artefact settles it); and on a question the plan leaves
-open when no later task in the item builds on the answer. Both kinds are recorded as the orchestrator's and go to the
-reviewer seat at stage 6. How a task's code meets the interfaces and criteria its plan sets — a data structure, a
-helper, a test the plan does not name — is no open question: it is the implementer's, and the task review judges it.
-Each of the following goes to counsel when it happens, and the ruling is recorded as counsel's. Scope and anchors are
-the owner's (trigger 6).
+claim against a committed artefact is not a second source: the artefact settles it); on a question the plan leaves open
+when no later task in the item builds on the answer; and on wording, where no choice before it changes a rule, a figure
+or a verdict. A correction to a recorded ruling, counsel's included, is the first kind where such a file or artefact
+settles it. All are recorded as the orchestrator's and go to the reviewer seat at stage 6, or in a planning session to
+its last gate round. How a task's code meets the interfaces and criteria its plan sets — a data structure, a helper, a
+test the plan does not name — is no open question: it is the implementer's, and the task review judges it. Each of the
+following goes to counsel when it happens, and the ruling is recorded as counsel's. Scope and anchors are the owner's
+(trigger 6).
 
-1. A gate finding no stage-6 seat will see — a re-gate after the whole-branch review, or any gate round when the
-   stage-6 seats cannot run — when data does not settle it or when the orchestrator would dismiss it at medium severity
-   or higher (the gate tool's scale; Important on the seats' Critical, Important and Minor scale). For this trigger a
-   round the reviewer seat or its stand-in runs in the tool's place, whether the tool died in the round or is
-   unavailable for the session, is the tool's round. While the seats can run, the final gate's findings go into their
-   package with the orchestrator's proposed rulings. A task review's finding belongs to the SDD inner loop, not to this
-   trigger.
+1. A gate finding no stage-6 seat will see — a re-gate after the whole-branch review, or any gate round when the stage-6
+   seats cannot run — when data does not settle it or when the orchestrator would dismiss it at medium severity or
+   higher (the gate tool's scale; Important on the seats' Critical, Important and Minor scale). For this trigger a round
+   run in the tool's place is the tool's round, and the whole-branch review of the reviewer's stand-in counts as the
+   seats'. While the seats can run, the final gate's findings go into their package with the orchestrator's proposed
+   rulings. A task review's finding belongs to the SDD inner loop, not to this trigger.
 2. A report or review that contradicts a recorded ruling and data does not settle it; or a question the plan leaves
    open, when the answer sets an interface, a pinned fact, a semantic rule or an acceptance criterion that a later task
    in the item builds on.
@@ -546,31 +564,31 @@ as it is made, with its tier or trigger; at the item's close the durable ones ar
 (counsel's marked as counsel's, stand-ins' as provisional), and a ruling that amends a plan parameter is also written
 into the plan's decision record as it is made — the plan ruling or pinned fact rewritten in place and marked as whose
 ruling it is — so the plan's readers see the current parameter; a binding block that a ruling of the loop corrects (§II,
-stage 5) is rewritten in place and marked the same way. The **seat log** — every seat call with its seat, its trigger
-and what it changed (rulings made, findings by severity), and every provisional ruling and skipped seat — lives in the
-PR description and is copied into the design's decision log as the row "Seat log — ‹the session›", so it outlives the
-session; it moves to the companion log when the wave closes. The PR's "rulings made in the owner's place" are the tier-1
-rulings on open questions, the orchestrator's dismissals, each default taken under the owner's blanket approval and, in
-a planning PR, each rule of session conduct the plan adds to this document's, marked new; a tier-1 reading of a value
-from a committed source is listed, not reviewed.
+stage 5) is rewritten in place and marked the same way. The **seat log** — every seat call with its seat, its effort,
+its trigger and what it changed (rulings made, findings by severity), and every provisional ruling and skipped seat —
+lives in the PR description and is copied into the design's decision log as the row "Seat log — ‹the session›", so it
+outlives the session; it moves to the companion log when the wave closes. The PR's "rulings made in the owner's place"
+are the tier-1 rulings on open questions, the orchestrator's dismissals, each default taken under the owner's blanket
+approval and, in a planning PR, each rule of session conduct the plan adds to this document's, marked new; a tier-1
+reading of a value from a committed source is listed, not reviewed.
 
 ### The cap
 
-At most three rounds per gate, counting the gate tool's rounds and the rounds that replace them, a seat's or its
-stand-in's, on that gate together; counsel calls and the whole-branch review do not count. Which rounds count, what
-replaces a dead one and what follows the cap are [the gate transitions](#the-gate-transitions). A start is wedged when
-the job logs no task thread within about four minutes; a healthy run logs it within a second. Past the cap the
-orchestrator records each change, the verification it ran and each finding's status in the decision log, and the PR
-lists anything still open as the owner's.
+At most three rounds per gate, counting the gate tool's rounds and the rounds that replace them on that gate together;
+counsel calls and the whole-branch review do not count. Which rounds count, what replaces a dead one and what follows
+the cap are [the gate transitions](#the-gate-transitions). A start is wedged when the job logs no task thread within
+about four minutes; a healthy run logs it within a second. Past the cap the orchestrator records each change, the
+verification it ran and each finding's status in the decision log, and the PR lists anything still open as the owner's.
 
 ### Dispatch
 
-**Other subagents** take the binding table's last two rows, the model named on every dispatch: an implementer its row's
-default, or the row's model for a hard task where the plan marks the task hard (§II, stage 3); a fix wave the model of
-the hardest task whose code it touches; a task reviewer, its re-review or a research fan-out the least capable model
-that can carry the role, chosen per dispatch. They inherit the session's effort. A stuck implementer is retried within
-the implementers' models or goes to counsel (trigger 4), never to an implementer on a model its row does not name.
-Second opinions go through the seats: a counsel package when a trigger fires, the reviewer seat at stage 6.
+**Other subagents** take the binding table's last three rows, the model named on every dispatch: a spike its row's; an
+implementer its row's default, or the row's model for a hard task where the plan marks the task hard (§II, stage 3); a
+fix wave the model of the hardest task whose code it touches; a task reviewer, its re-review or a research fan-out the
+least capable model that can carry the role, chosen per dispatch. The effort is named too where the row gives one, since
+a subagent on another model than the session's does not inherit the session's. A stuck implementer is retried within the
+implementers' models or goes to counsel (trigger 4), never to an implementer on a model its row does not name. Second
+opinions go through the seats: a counsel package when a trigger fires, the reviewer seat at stage 6.
 
 **One subagent at a time.** This is the owner's standing gate on parallel dispatch: the owner, not an agent, decides
 when work fans out, so running subagents concurrently needs the owner to name that fan-out in the session. The reviewer
@@ -691,9 +709,9 @@ once.
   value tables and checkpoints are never committed — their hashes and manifests are.
 
 **Counsel triggers 7–9** join triggers 1–6 (§Model policy, Counsel triggers) where plans end in measurements and the
-judgment errors of record are gates and readings, not code. They take precedence over the three-tier rule's
-data-settled tier: a verdict or a headline figure is never "what data settles", even when it is the mechanical
-comparison of a committed number with a pre-registered gate.
+judgment errors of record are gates and readings, not code. They take precedence over the three-tier rule's data-settled
+tier: a verdict or a headline figure is never "what data settles", even when it is the mechanical comparison of a
+committed number with a pre-registered gate. A call on trigger 7 or 9 takes the effort the Counsel row gives trigger 6.
 
 7. A tolerance, threshold, acceptance band or ESCALATE condition that decides a measurement gate, a certificate or an
    anchor comparison, which planned work needs and the plan did not derive — the gates-from-bounds rule applied by a

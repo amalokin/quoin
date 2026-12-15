@@ -124,7 +124,7 @@ EXTENSION_SATELLITES = {
 }
 
 # process.md's word budget, counted as the budget check counts words: whitespace-split tokens.
-PROCESS_WORDS = 11_750
+PROCESS_WORDS = 12_200
 # The starter's document check. The pack's tests load it by its path and run it as `python3 -I <path>`, since they
 # cannot import the starter as a package.
 DOC_BUDGETS = STARTER / "tools" / "doc_budgets.py"
@@ -255,7 +255,7 @@ SKELETON_NAMES = [
 # leaves the model to the binding table (an id is written only there) and the effort to the owner's confirmation.
 KICKOFF = "kickoff-"
 LAUNCH = "## Launch"
-LAUNCH_TOKENS = ("claude --model ‹", "the binding table", "--effort max")
+LAUNCH_TOKENS = ("claude --model ‹", "the binding table", "--effort xhigh")
 ATX = re.compile(r"(#{1,6}) ")
 
 # The guide to the two paths. It has three sections, exact and in order. Path B holds one fenced block, the kickoff
@@ -853,6 +853,8 @@ def run_gate(
     CODEX_PLUGIN names `tmp_path/plugin`, an empty directory, or with `companion` one that holds a stub companion
     script, which is never run; no real plugin is used and nothing here touches the network. A fake `node` first on the
     PATH records its working directory and its arguments in a record file, which exists only if something ran `node`.
+    The launcher and its package check run as copies in a scratch repository, `tmp_path/repo`, with a commit to take
+    as the base and a `codex` that answers nothing, so that no tree, branch or allowance of the host's counts.
     The focus file is named by its absolute path from `tmp_path`, or with `relative` by a relative path from a caller's
     directory, which is where the run starts. Returns the finished process and the record; `launch` reads the record.
     """
@@ -865,19 +867,31 @@ def run_gate(
     node.parent.mkdir(exist_ok=True)
     node.write_text('#!/bin/bash\npwd > "$GATE_RECORD"\nprintf \'%s\\0\' "$@" >> "$GATE_RECORD"\n', encoding="utf-8")
     node.chmod(0o755)
+    codex = tmp_path / "bin" / "codex"
+    codex.write_text("#!/bin/bash\nexit 1\n", encoding="utf-8")
+    codex.chmod(0o755)
+    repo = tmp_path / "repo"
+    if not repo.exists():
+        (repo / "tools").mkdir(parents=True)
+        for tool in (GATE, GATE.with_name("gate_package.py")):
+            shutil.copy2(tool, repo / "tools" / tool.name)
+        who = ["-c", "user.name=t", "-c", "user.email=t", "-c", "commit.gpgsign=false"]
+        clean = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        for command in (["init", "-q", "-b", "main"], ["add", "."], ["commit", "-q", "-m", "base"]):
+            subprocess.run(["git", *who, "-C", str(repo), *command], check=True, capture_output=True, env=clean)
     caller = tmp_path / "caller" if relative else tmp_path
     caller.mkdir(exist_ok=True)
     (caller / "focus.txt").write_text(focus, encoding="utf-8")
     record = tmp_path / "record"
     env = {
-        **os.environ,
+        **{name: value for name, value in os.environ.items() if not name.startswith("GIT_")},
         "CODEX_PLUGIN": str(plugin),
         "GATE_RECORD": str(record),
         "PATH": f"{node.parent}{os.pathsep}{os.environ['PATH']}",
     }
     named = "focus.txt" if relative else str(caller / "focus.txt")
     done = subprocess.run(
-        ["bash", str(GATE), named, *args], cwd=caller, env=env, capture_output=True, text=True, check=False
+        ["bash", str(repo / "tools" / GATE.name), named, *(args or ("--base", "main"))], cwd=caller, env=env, capture_output=True, text=True, check=False
     )
     return done, record
 
@@ -973,7 +987,11 @@ PLACEHOLDER_PROSE_SITES = {
     "OWNER": {"the process log": ("docs/process-log.md",)},
     "REPO_URL": {"the literature runbook": ("docs/runbooks/literature-search.md",)},
     "INTERPRETER": {
-        "the runbooks": ("docs/runbooks/literature-search.md", "docs/runbooks/worktree-sessions.md"),
+        "the runbooks": (
+            "docs/runbooks/codex-gate.md",
+            "docs/runbooks/literature-search.md",
+            "docs/runbooks/worktree-sessions.md",
+        ),
         "the paper queue": ("docs/papers/REQUESTS.md",),
         "the setup handoff": ("docs/handoffs/HANDOFF-research-setup.md",),
     },
@@ -1639,7 +1657,7 @@ def test_codex_gate_script_refuses_a_dash_led_focus(tmp_path):
 
 def test_codex_gate_script_runs_the_companion_from_the_root(tmp_path):
     """With a clean focus and a plugin that holds a companion script, the launcher reads a relative focus path from the
-    caller's directory, moves to the repository root (the starter's, one level above `tools/`) and runs the companion
+    caller's directory, moves to the repository root (one level above `tools/`) and runs the companion
     there: `adversarial-review`, `--background`, the options it was given, then `--` and the focus text, each a
     separate argument. A fake `node` stands in for the companion, so nothing real runs."""
     done, record = run_gate(
@@ -1649,7 +1667,8 @@ def test_codex_gate_script_runs_the_companion_from_the_root(tmp_path):
     call = launch(record)
     assert call is not None, "the launcher never ran node"
     cwd, argv = call
-    assert cwd.resolve() == STARTER.resolve(), f"the companion ran from {cwd}, not from the repository root"
+    root = tmp_path / "repo"
+    assert cwd.resolve() == root.resolve(), f"the companion ran from {cwd}, not from the repository root"
     assert argv == [
         f"{tmp_path / 'plugin'}/scripts/codex-companion.mjs",
         "adversarial-review",
@@ -1666,7 +1685,8 @@ def test_codex_gate_script_keeps_a_spaced_path_one_argument(tmp_path):
     passes its options through as given, never joined into one string for the companion to split again. A fake `node`
     stands in for the companion."""
     checkout = tmp_path / "project worktree"
-    checkout.mkdir()
+    run_gate(tmp_path, "The scratch repository is made on the first run.\n")
+    shutil.copytree(tmp_path / "repo", checkout)
     done, record = run_gate(
         tmp_path, "Review the branch.\n", companion=True, args=("--base", "main", "--cwd", str(checkout))
     )
@@ -2657,7 +2677,7 @@ def test_the_skeleton_checks_catch_what_they_name():
         "",
         cite,
     )
-    launch = "Run `claude --model ‹the class's model, process.md §Model policy, the binding table› --effort max`."
+    launch = "Run `claude --model ‹the class's model, process.md §Model policy, the binding table› --effort xhigh`."
     kickoff = text("# K", "", LAUNCH, "", launch, "", "## Reads", "", "Read it (process.md §II, stage 1).")
     assert skeleton_shape_problems(good) == [] and skeleton_content_problems(good) == []
     assert skeleton_shape_problems(kickoff) == [] and skeleton_content_problems(kickoff, kickoff=True) == []
@@ -2686,7 +2706,7 @@ def test_the_skeleton_checks_catch_what_they_name():
     opening = {
         "an opening other than the launch line": (kickoff.replace(LAUNCH, "## Reads first"), "does not open with"),
         "no binding table in the launch line": (kickoff.replace(", the binding table", ""), "does not open with"),
-        "no effort in the launch line": (kickoff.replace(" --effort max", ""), "does not open with"),
+        "no effort in the launch line": (kickoff.replace(" --effort xhigh", ""), "does not open with"),
         "a section that cites nothing": (kickoff.replace("(process.md §II, stage 1)", "now"), "'## Reads' cites no"),
     }
     for what, (planted, expected) in opening.items():

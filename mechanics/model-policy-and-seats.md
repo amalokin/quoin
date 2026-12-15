@@ -17,9 +17,14 @@ because no one place did: a seat's model was to change by a one-line edit, yet i
 §Model policy, The binding table; The seats). The table binds the implementers too: left to each dispatch, they ran on
 the cheapest model where a plan carried the code and on the orchestrator's own where it carried none, so their row names
 a default and a second model for the tasks a plan marks hard (process.md §Model policy, The binding table; Dispatch).
-And what the sessions cost is read, not guessed: the split's projection came from the sessions' own transcripts, so each
-planning and implementation pull request carries a cost line read from the same source, and the policy's recheck reads
-those lines (process.md §Model policy, Review of this policy).
+The table gives each role its effort too, since neither a pin nor the session decides it alone: a subagent on another
+model than the session's does not inherit the session's effort. A seat runs at high effort and is raised by a fixed
+signal — the trigger that fired, a task the plan marked hard — and never by the orchestrator's sense of how hard the
+question is. And the strongest model writes no spike in planning: prototypes that a planning session wrote and ran
+itself took about a third of what such sessions spent, so a spike goes to a subagent at its own row (process.md §II,
+stage 3). What the sessions cost is read, not guessed: the split's projection came from the sessions' own transcripts,
+so each planning and implementation pull request carries a cost line read from the same source, and the policy's recheck
+reads those lines (process.md §Model policy, Review of this policy).
 
 ## Files
 
@@ -43,7 +48,7 @@ those lines (process.md §Model policy, Review of this policy).
 ## Depends on
 
 - [`counsel-triggers`](counsel-triggers.md) — the events that call the counsel seat.
-- [`adversarial-gates`](adversarial-gates.md) — the gate's row, and the reviewer seat in gate mode.
+- [`adversarial-gates`](adversarial-gates.md) — the gate's row, its stand-in, and the reviewer seat in gate mode.
 - [`the-two-session-loop`](the-two-session-loop.md) — its sessions are the classes, and its plan check lists both seat
   types.
 - [`subagent-driven-development`](subagent-driven-development.md) — each dispatch names its model: an implementer's from
@@ -62,9 +67,10 @@ those lines (process.md §Model policy, Review of this policy).
   strongest model it offers, in the table and the seat files, and any other row to a model it offers that carries the
   role (process.md §Model policy, The binding table; ADOPTING.md, step 6).
 - **One model for every role.** A host offered a single model binds the classes, the seats and every other row to it, so
-  that a task marked hard takes the same model as any other. The stand-in is then the model that failed, so the ladder
-  ends at the first failure and the session stops and flags the round as the owner's (process.md §Adversarial review
-  protocol, The gate transitions); the split still earns its keep in the hard stop and the fresh context.
+  that a task marked hard takes the same model as any other. A seat's stand-in is then the model that failed, so its
+  ladder ends at the first failure; the gate's stand-in is dispatched once more where it died, and its ladder ends
+  there; and the session stops and flags the round as the owner's (process.md §Adversarial review protocol, The gate
+  transitions); the split still earns its keep in the hard stop and the fresh context.
 
 ## Grafting
 
@@ -72,9 +78,9 @@ those lines (process.md §Model policy, Review of this policy).
    the owner's gate (ADOPTING.md).
 2. Write the model policy into the host's process.md, in its vocabulary, with the table bound to the models the account
    offers (the owner's `/model`, SETUP.md, item 11).
-3. Copy the seat files and the package skeletons, and set each seat's `model` and `effort` to what its row says: a
-   rebinding is two edits, the seat file and the table, and no other site names a model, though a cost line or a log's
-   row repeats what ran and binds nothing.
+3. Copy the seat files and the package skeletons, and set each seat's `model` and `effort` to what its row says, the
+   raised effort being the call's and not the file's: a rebinding is two edits, the seat file and the table, and no
+   other site names a model, though a cost line or a log's row repeats what ran and binds nothing.
 4. Launch each session as its class's row says in its Where set cell, the owner confirming `/effort` (SETUP.md, item 8).
 5. Copy `tools/session_cost.py` with its test. A host whose harness keeps no such transcripts leaves the cost line out
    of its process.md and says so in its process log.

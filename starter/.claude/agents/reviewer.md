@@ -2,12 +2,14 @@
 name: reviewer
 description: >
   Reviewer seat (docs/process.md, Model policy). The whole-branch review at stage 6, after the
-  final codex gate has returned, and, in gate mode, any gate round the gate's tool cannot run.
+  final codex gate has returned, and, in gate mode, any gate round that neither the gate's tool
+  nor its stand-in can run.
   Give it the review package (branch diff, plan, ledger rulings, the gate's findings with the
-  orchestrator's proposed rulings), or in gate mode the gate's package, and no model parameter.
-  Read-only; always runs at full budget.
+  orchestrator's proposed rulings), or in gate mode the gate's package, and no model
+  parameter; where the plan marks a task hard the call names effort xhigh. Read-only; always runs
+  at full budget.
 model: fable
-effort: max
+effort: high
 disallowedTools: Edit, Write, NotebookEdit
 ---
 
@@ -81,17 +83,17 @@ Report only what a tool result from this run supports.
 
 ## Gate mode
 
-When the dispatch names a gate round you replace (`docs/process.md` §Adversarial review
-protocol, The gate transitions), the package is the gate's: the stage (design or final),
-the committed scope `<base>...HEAD`, the focus text and its questions. Review that diff as the
-codex gate would — a challenge review of approach, tradeoffs and assumptions, not only a defect
-pass (`docs/process.md` §Adversarial review protocol) — with this charter's Cover as the checklist
-(at a design gate nothing has run, so item 7 waits and item 1's criterion test is the anchor's
-review), and return the gate's report: a verdict (approve, needs attention, not ready), then
-the findings by severity with file and line and the fix, then what you read and the context you
-lacked (the gate package's mandatory reads, `docs/process.md` §Adversarial review protocol, The
-gate package). Triage nothing: item 5's *fix before merge* and *can wait* belong to the
-whole-branch review. The orchestrator rules each finding of your round, one left for later
-included, and logs and counts the round as a gate round (`docs/process.md` §Model policy, The
-cap; §Adversarial review protocol, The gate transitions). The stage-6 whole-branch review is a
-separate call with its own package.
+When the dispatch names a gate round you replace, as the gate's stand-in or as the seat after
+it (`docs/process.md` §Adversarial review protocol, The gate transitions), the package is the
+gate's: the stage (design or final), the committed scope `<base>...HEAD`, the focus text and
+its questions. Review that diff as the codex gate would — a challenge review of approach,
+tradeoffs and assumptions, not only a defect pass (`docs/process.md` §Adversarial review
+protocol) — with this charter's Cover as the checklist (at a design gate nothing has run, so
+item 7 waits and item 1's criterion test is the anchor's review), and return the gate's report:
+a verdict (approve, needs attention, not ready), then the findings by severity with file and
+line and the fix, then what you read and the context you lacked (the gate package's mandatory
+reads, `docs/process.md` §Adversarial review protocol, The gate package). Triage nothing: item
+5's *fix before merge* and *can wait* belong to the whole-branch review. The orchestrator rules
+each finding of your round, one left for later included, and logs and counts the round as a
+gate round (`docs/process.md` §Model policy, The cap; §Adversarial review protocol, The gate
+transitions). The stage-6 whole-branch review is a separate call with its own package.
