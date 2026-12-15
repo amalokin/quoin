@@ -13,11 +13,13 @@ round on the policy's text was a gap where it would have had to. So the seat is 
 orchestrator does not weigh whether the call is needed (process.md §Model policy, The seats). In one item a fix wave
 closed the malformed inputs a review named, and its re-gate found more of the same kind, the second failed attempt at
 one root cause (trigger 4); counsel ruled to close the whole class by one mechanism, with a sweep over the class as the
-acceptance test. A full-budget call is costly, so the orchestrator rules alone on what data settles, and those rulings
-go to the reviewer seat at stage 6 (§Model policy, Counsel triggers). What is not counsel's is as fixed: how a task's
-own code meets the interfaces and criteria its plan sets is the implementer's, judged by the task review, and a defect
-in it is a fix round; a defect in a binding block, text the plan decided, is counsel's where data does not settle it,
-and a recorded ruling rewrites the block in place (process.md §II, stage 5; §Model policy, Counsel triggers).
+acceptance test. A full-budget call is costly, so the orchestrator rules alone on what data settles, on wording that
+changes no rule, figure or verdict, and on a correction to a ruling that a committed record settles; those rulings go to
+the reviewer seat at stage 6, or in a planning session to its last gate round (§Model policy, Counsel triggers). What is
+not counsel's is as fixed: how a task's own code meets the interfaces and criteria its plan sets is the implementer's,
+judged by the task review, and a defect in it is a fix round; a defect in a binding block, text the plan decided, is
+counsel's where data does not settle it, and a recorded ruling rewrites the block in place (process.md §II, stage 5;
+§Model policy, Counsel triggers).
 
 ## Files
 

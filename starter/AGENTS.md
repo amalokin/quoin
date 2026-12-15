@@ -35,8 +35,11 @@
   Review of this policy).
 - The gate's launcher, [tools/codex_gate.sh](tools/codex_gate.sh), is a bash script run directly, not under
   `{{INTERPRETER}}`. Its usage and the base to pass are in [docs/process.md](docs/process.md) §Adversarial review
-  protocol (Two entry points; Scopes); its recipe and gotchas are
-  [docs/runbooks/codex-gate.md](docs/runbooks/codex-gate.md).
+  protocol (Two entry points; Scopes; The package's size); its recipe and gotchas are
+  [docs/runbooks/codex-gate.md](docs/runbooks/codex-gate.md). It first runs
+  [tools/gate_package.py](tools/gate_package.py), which weighs what the focus text lists and reads the tool's allowance.
+  A repository whose cap or share differs from the launcher's defaults names them here, as each launch passes them
+  (`GATE_READS_KB`, `GATE_NEED_PERCENT`), with the rounds' rows they were set from.
 - In a git worktree every check runs the worktree's own source; the rule is [docs/process.md](docs/process.md) §II,
   Checkouts, and the environment recipe is
   [docs/runbooks/worktree-sessions.md](docs/runbooks/worktree-sessions.md).

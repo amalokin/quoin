@@ -2,6 +2,49 @@
 
 One `## <version>` heading per release, newest first, each entry in the pack's own terms.
 
+## v0.5.0
+
+- `starter/docs/process.md`, the contract, changes so that the loop runs inside two allowances: the strongest model's,
+  and the gate tool's. No heading moves, so a repository that took v0.4.0 can carry the sentences across one by one.
+- **A spike is a subagent's** (§I; §II, stage 3 and the hard stop; a new row in the binding table). A planning session
+  writes none of a spike's code itself: a subagent writes and runs it and returns the finding, the command and the
+  script's path.
+- **Effort is bound by role** (§Model policy, The binding table; The seats; Dispatch). Both orchestrators and the second
+  whole-branch review run at xhigh where they ran at max. The seats are pinned at high where they were at max, and a
+  call is raised to xhigh by a fixed signal: for counsel trigger 6, and 7 and 9 where the measurement extension is kept;
+  for the reviewer a task the plan marks hard. The effort is named on a dispatch, since a subagent on another model
+  than the session's does not inherit the session's: the contract had said that it did.
+- **The gate's stand-in is a subagent on the implementation class's default model,** briefed with the reviewer
+  charter's Gate mode (§Adversarial review protocol, The gate transitions; §Model policy). The reviewer seat, which
+  stood in itself, now runs a gate round only when the stand-in cannot. A tool round that died is never launched again
+  on the same package.
+- **The gate's package is weighed** (§Adversarial review protocol, The package's size).
+  `starter/tools/gate_package.py`, new, with `starter/tests/tools/test_gate_package.py`: the list under the focus
+  text's "Mandatory reads" names what the round opens — a path, a path and its lines, or `diff` and a path — and
+  `starter/tools/codex_gate.sh` refuses a list over a cap, 240 KB unless `GATE_READS_KB` says otherwise; what does not
+  fit goes to the stand-in in the same round. The launcher also reads what is left of the tool's allowance and refuses
+  a round it cannot carry (`GATE_NEED_PERCENT`). An allowance that cannot be read refuses nothing. The launcher now
+  requires `--base` and takes no option but that and `--cwd`, and without Python 3.9 it launches only under
+  `GATE_UNMEASURED=1`; a launch by `--scope branch` names its base instead. A focus file written for v0.4.0, whose
+  reads are prose, is refused until each item opens with a code span. The gate transitions gain a row for a round
+  split between the tool and the stand-in.
+- **Two more kinds of ruling are the orchestrator's** (§Model policy, Counsel triggers): wording where no choice changes
+  a rule, a figure or a verdict, and a correction to a recorded ruling that a committed record settles. The reviewer
+  sees both at stage 6, or in a planning session its last gate round does. A retrospective review of work that changed
+  no code is a gate round (§Small-change lane).
+- Two clauses. Stage 5: a concern a report raises may be left to a review only when that review's brief names it, one
+  about the task's own code being its task review's. Counsel trigger 1: the whole-branch review of the reviewer's
+  stand-in counts as the seats'.
+- The contract's budget: `process.md` holds 11,939 words, and its total is 12,200 where it was 11,750, in
+  `starter/docs/doc-budgets.json`, in the default that `tools/doc_budgets.py init` writes and in the tests.
+- The sites that follow: both seat files; the four kickoffs' Launch lines, and the planning and implementation
+  kickoffs' sections; `gate-focus.md`; the gate runbook, whose sections 2 to 4 say why a package is weighed, how to cut
+  one and what a round's row records; `AGENTS.md`; `SETUP.md`, item 8 and the table of what degrades; `ADOPTING.md`; and
+  six pages of `mechanics/`.
+- What to expect, projected and not measured: up to a fifth less spent on the strongest model, from the spikes and
+  the gate rounds that move to the implementation class's model; and a gate package held under half the size of wide
+  ones that ran out of the tool's allowance. A repository sets its own cap from its own rounds.
+
 ## v0.4.0
 
 - `starter/docs/process.md`, the contract, takes one rule: **the plan decides; the implementers write the code.**

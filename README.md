@@ -26,11 +26,11 @@ quoin/
 │   │   ├── runbooks/codex-gate.md  worktree-sessions.md  literature-search.md
 │   │   ├── papers/REQUESTS.md
 │   │   └── skeletons/        fourteen files
-│   ├── tools/lit.py  codex_gate.sh  doc_budgets.py  plan_blocks.py  session_cost.py
+│   ├── tools/lit.py  codex_gate.sh  gate_package.py  doc_budgets.py  plan_blocks.py  session_cost.py
 │   └── tests/
 │       ├── conftest.py  test_lit.py  fixtures/lit/
 │       ├── docs/test_doc_budgets.py
-│       └── tools/test_doc_budgets_functions.py  test_plan_blocks.py  test_session_cost.py
+│       └── tools/test_doc_budgets_functions.py  test_gate_package.py  test_plan_blocks.py  test_session_cost.py
 └── tests/test_pack.py  fixtures/host/    the pack's own checks, run with pytest (the host's needs `make`); the
                                           example host repository for path B
 ```

@@ -624,7 +624,7 @@ DEFAULTS: dict[str, Any] = {
                 "## Standing decisions": {"item": "top-level bullet", "max_words": 200},
             },
         },
-        "docs/process.md": {"target_words": 11750},
+        "docs/process.md": {"target_words": 12200},
         "AGENTS.md": {"target_words": 2000},
         "README.md": {"target_words": 700},
     },

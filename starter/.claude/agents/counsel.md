@@ -4,9 +4,9 @@ description: >
   Counsel seat (docs/process.md, Model policy). Rules on one question the implementation
   orchestrator must not decide alone, because a counsel trigger fired. Give it a written
   package (the question, the options, the evidence paths, what has been ruled out, the
-  rulings at stake) and no model parameter. Read-only.
+  rulings at stake) and no model parameter; a call on trigger 6 names effort xhigh. Read-only.
 model: fable
-effort: max
+effort: high
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

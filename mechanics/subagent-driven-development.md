@@ -16,14 +16,14 @@ least capable that carries the role. A report is a claim: implementers once repo
 committed, and the contract reopens the policy when a defect reaches a gate through a report nobody checked, so the
 orchestrator looks at the tree and re-runs the named tests before it acts (process.md §II, stage 5; §Model policy,
 Dispatch). A concern in a report is a finding for the same reason: one named in a fix report and left there came back as
-the next gate round's only finding, so the orchestrator rules each concern before the work goes on (process.md §II,
-stage 5). The ledger is untracked because its churn makes a poor diff, and kept because it holds the session's rulings
-and evidence until the durable ones are promoted into the design's log and the report. The code and tests inside a task
-are the implementer's own, and a defect in them is a fix round: in one item no one in the session could touch the code
-the plan carried, and a gap in its tests went to counsel and then to the owner. The brief is the task and no more, since
-an implementer that reads the plan whole pays for it on every turn; so what binds the implementer travels in the brief,
-and an implementer once ran its checks well past its host's limit, which its brief had not carried (process.md §II,
-stage 5).
+the next gate round's only finding, so the orchestrator rules each concern before the work goes on, and leaves one to a
+review only when that review's brief names it (process.md §II, stage 5). The ledger is untracked because its churn makes
+a poor diff, and kept because it holds the session's rulings and evidence until the durable ones are promoted into the
+design's log and the report. The code and tests inside a task are the implementer's own, and a defect in them is a fix
+round: in one item no one in the session could touch the code the plan carried, and a gap in its tests went to counsel
+and then to the owner. The brief is the task and no more, since an implementer that reads the plan whole pays for it on
+every turn; so what binds the implementer travels in the brief, and an implementer once ran its checks well past its
+host's limit, which its brief had not carried (process.md §II, stage 5).
 
 ## Files
 
@@ -34,7 +34,8 @@ stage 5).
 - [starter/docs/runbooks/worktree-sessions.md](../starter/docs/runbooks/worktree-sessions.md) — its "Checking a DONE
   report", and the ledger's copy after the merge in its "Cleaning up after the merge".
 - [starter/.gitignore](../starter/.gitignore) — the `.superpowers/` entry that keeps the ledger out of git.
-- [starter/AGENTS.md](../starter/AGENTS.md) — the fast suite's command and the testing guidelines.
+- [starter/AGENTS.md](../starter/AGENTS.md) — the fast suite's command, the testing guidelines and the limits on what an
+  agent runs.
 
 ## Depends on
 
@@ -64,8 +65,8 @@ stage 5).
 2. Write stage 5 (§II), the ledger's row (§Doc taxonomy) and the rules on other subagents and on one at a time (§Model
    policy, Dispatch) into the host's process.md, in its vocabulary.
 3. Append `.superpowers/` to the host's `.gitignore`, creating the file if it has none.
-4. Name in AGENTS.md the fast suite and the touched-tests command, with the test-first rule; implementers run the
-   touched tests and the orchestrator the rest.
+4. Name in AGENTS.md the fast suite and the touched-tests command, with the test-first rule, and the limits on what an
+   agent runs, which each brief carries; implementers run the touched tests and the orchestrator the rest.
 5. Make `superpowers:subagent-driven-development` available (SETUP.md), and copy the kickoff's stage-5 and ledger
    sections into the host's implementation kickoff.
 6. On the first task, check the report yourself before the next dispatch: `git status`, then the named tests (the

@@ -2,7 +2,7 @@
 
 ## Launch
 
-This is a planning-class session, launched with `claude --model ‹the planning class's model, process.md §Model policy, the binding table› --effort max`, the owner confirming `/effort` reads max; if the work asked of you belongs to the implementation class, say so before you start (process.md §Model policy).
+This is a planning-class session, launched with `claude --model ‹the planning class's model, process.md §Model policy, the binding table› --effort xhigh`, the owner confirming `/effort` reads xhigh; if the work asked of you belongs to the implementation class, say so before you start (process.md §Model policy).
 
 ## The item
 
@@ -18,7 +18,7 @@ Cut `docs/‹slug›-plan` from `origin/main` (process.md §II, stage 2).
 
 ## Design and plan
 
-If the design doc is missing or still directional, check the survey triggers first (process.md §III, Triggers), stopping to surface one that fires, since a survey session then runs first; then run the ideation pass, laying the doc out as `docs/skeletons/design.md`. Then write the plan in `docs/plans/` with `superpowers:writing-plans`, laid out as `docs/skeletons/plan.md`: the plan decides and the implementers write the code, so each task gives what stage 3 asks of it and carries code only as a binding block, and an unknown the plan rests on is settled first; every number carrying its source, every anchor and acceptance criterion written to the criterion test and every plan ruling numbered and mirrored into the design's decision log (process.md §Purpose and principles, Validation anchors; §I; §II, stage 3).
+If the design doc is missing or still directional, check the survey triggers first (process.md §III, Triggers), stopping to surface one that fires, since a survey session then runs first; then run the ideation pass, laying the doc out as `docs/skeletons/design.md`. Then write the plan in `docs/plans/` with `superpowers:writing-plans`, laid out as `docs/skeletons/plan.md`: the plan decides and the implementers write the code, so each task gives what stage 3 asks of it and carries code only as a binding block, and an unknown the plan rests on is settled first, by a spike that a subagent at the binding table's Spikes row writes and runs while this session writes none of that code itself; every number carrying its source, every anchor and acceptance criterion written to the criterion test and every plan ruling numbered and mirrored into the design's decision log (process.md §Purpose and principles, Validation anchors; §I; §II, stage 3).
 
 ## Design review
 
@@ -26,7 +26,7 @@ Run the adversarial gate on the design doc and the plan, its focus text laid out
 
 ## The hard stop
 
-End by opening the planning PR; dispatch no implementers and write no code or tests for the item, and treat the owner's merge as the go-ahead to implement (process.md §II, the hard stop).
+End by opening the planning PR; dispatch no implementers, which a spike's subagent is not, and write no code or tests for the item, and treat the owner's merge as the go-ahead to implement (process.md §II, the hard stop).
 
 ## The planning PR
 

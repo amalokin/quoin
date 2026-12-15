@@ -34,7 +34,7 @@ of them once waited through several items for a plan of its own, though a test o
 - [`the-two-session-loop`](the-two-session-loop.md) — where a change that has grown goes.
 - [`working-with-the-owner`](working-with-the-owner.md) — the owner's review is the lane's only gate.
 - [`adversarial-gates`](adversarial-gates.md) and [`model-policy-and-seats`](model-policy-and-seats.md) — a
-  retrospective review is a gate round or a seat's review.
+  retrospective review is a gate round, or a seat's review where the work changed code.
 - `gh` and git — the branch and the pull request.
 
 ## Variants
@@ -57,9 +57,9 @@ of them once waited through several items for a plan of its own, though a test o
    inline work has a place; the template's own file is left as it is (ADOPTING.md, Path B).
 4. Tell the sessions what the lane skips and what it keeps: no design, plan or gate, but the host's branch rules, its
    checks and its review.
-5. Name who runs the retrospective review: a gate round or the reviewer seat, so the lane needs one of
-   [`adversarial-gates`](adversarial-gates.md) and [`model-policy-and-seats`](model-policy-and-seats.md), or else the
-   host's own reviewer, named in the reconciliation.
+5. Name who runs the retrospective review: a gate round, or the reviewer seat where the work changed code, so the
+   lane needs one of [`adversarial-gates`](adversarial-gates.md) and
+   [`model-policy-and-seats`](model-policy-and-seats.md), or else the host's own reviewer, named in the reconciliation.
 6. **Entering later.** Until then every change goes through the host's own path, and the lane stays out of its
    process.md. Where the starter's text names the lane, reword it or cut it; the main sites are the hard stop's
    exception for what the owner sanctions, the class sentences of the model policy and the digest bullet in CLAUDE.md.
