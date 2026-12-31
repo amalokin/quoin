@@ -34,7 +34,7 @@ Revise the standing sections of `docs/reports/literature-review.md` in place, an
 
 ## The PR
 
-Land the findings through the usual PR gate, reporting to the owner in layers (process.md §III; §II, stage 7).
+Land the findings through the usual PR gate, the description opening with a briefing (process.md §III; §II, Reports to the owner).
 
 ## Asking the owner
 

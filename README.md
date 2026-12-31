@@ -25,7 +25,7 @@ quoin/
 │   │   ├── plans/README.md  handoffs/README.md  handoffs/HANDOFF-research-setup.md
 │   │   ├── runbooks/codex-gate.md  worktree-sessions.md  literature-search.md
 │   │   ├── papers/REQUESTS.md
-│   │   └── skeletons/        fourteen files
+│   │   └── skeletons/        fifteen files
 │   ├── tools/lit.py  codex_gate.sh  gate_package.py  doc_budgets.py  plan_blocks.py  session_cost.py
 │   └── tests/
 │       ├── conftest.py  test_lit.py  fixtures/lit/

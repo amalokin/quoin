@@ -34,7 +34,7 @@ Carry in it the plan with its row in `docs/plans/README.md`, the design doc with
 
 ## The planning PR's description
 
-Lay the description out as `docs/skeletons/pr-description.md`, listing the rulings made in the owner's place, each rule of session conduct the plan adds among them and marked new, the questions only the owner can answer and the cost line, which is also copied into the design's decision log (process.md §II, the hard stop; §Model policy).
+Lay the description out as `docs/skeletons/pr-description.md`: the briefing first — what the plan will build, what it leaves out and what it asks of the owner — read cold before the PR is opened, then the record, which lists the rulings made in the owner's place, each rule of session conduct the plan adds among them and marked new, and carries the cost line, which is also copied into the design's decision log; the message that tells the owner the PR is open carries the briefing (process.md §II, the hard stop; §II, Reports to the owner; §Model policy).
 
 ## Asking the owner
 

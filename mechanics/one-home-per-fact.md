@@ -4,7 +4,8 @@
 
 Every fact has one canonical home and every other site points at it. Status sites are replaced at merge, never appended
 to, within word budgets that one check holds, and a changed rule is rewritten in place, with its history kept in a log
-(process.md §Canonical and pointer sites; §Budgets).
+(process.md §Canonical and pointer sites; §Budgets). A briefing may retell a claim as a plain reading, which
+is no site: it points at the claim's home, and nothing copies from it (process.md §Canonical and pointer sites).
 
 ## Why
 

@@ -153,8 +153,9 @@ its Active obligations as the PR opens or closes them (§I) and its series' rows
 ([docs/id-registry.md](id-registry.md)), the roadmap's status paragraph set to *planned* with the plan's path and the
 entry's Design line linking the plan, and the queue's update — "Now and next" and CLAUDE.md's Status naming the next
 session (§Roadmap upkeep). The PR's number follows at the status sites and in the plan's index row, by one more commit
-(stage 7). The description lists the rulings made in the owner's place (§Model policy, Records), the questions only the
-owner can answer and the cost line (§Model policy, Review of this policy). The session dispatches no implementers, which
+(stage 7). The description opens with the briefing (Reports to the owner), which says what the plan will build, what it
+leaves out and what it asks of the owner; its record lists the rulings made in the owner's place (§Model policy,
+Records) and carries the cost line (§Model policy, Review of this policy). The session dispatches no implementers, which
 a spike's subagent (stage 3) is not, and writes no code or tests for the item. Merging the planning PR is the owner's
 go-ahead to implement. The one exception is implementation the owner sanctions in that session, for a change small and
 contained enough for the small-change lane.
@@ -216,10 +217,8 @@ branch `feature/<slug>` off `origin/main`.
    is open, by one more commit on the branch; until then the status sites, the plan's index row and the banners carry
    the lower-case placeholder `#n`, which that commit fills, and `git grep -w '#n'` outside this document finds one
    left. A docs-only PR after a merge is for a real post-merge event (a handoff's results, a ruling that changes a
-   rule), never for stamping. The PR description, like every report to the owner, leads with the high-level layer —
-   done, results, recommendations, the ask — with the detail behind it, in plain words: no internal labels or ruling ids
-   in the top layer, and each ask says what is needed, why and by when. Review comments are addressed in-PR until
-   approval.
+   rule), never for stamping. The description opens with the briefing and holds the rest as its record (Reports to the
+   owner, below). Review comments are addressed in-PR until approval.
 8. **Post-merge.** Any leftover tasks completed or filed as roadmap entries. The session confirms the merge as
    §Conventions' merge-method row says, copies the SDD workspace from the worktree into the main checkout's
    `.superpowers/sdd/`, then removes the worktree (`git worktree remove`) and deletes the merged branch, local and
@@ -227,6 +226,32 @@ branch `feature/<slug>` off `origin/main`.
    owner makes in chat at the review lands in the next PR that touches the design (Standing decisions or the design's
    decision log); memory and the owner's local prompts may hold it only until then. The roadmap is ready for the next
    clean session.
+
+**Reports to the owner.** Every report to the owner, a PR's or not, puts the substance first and the process second:
+what was done, what was found and what it means, then any recommendation and any ask, each ask with what is needed, why
+and by when. It is in everyday words: a term is defined where it first appears or left out, and a label or an id is only
+a pointer after the words that say what it points at. A PR's description opens with the **briefing** (its skeleton:
+[docs/skeletons/pr-description.md](skeletons/pr-description.md)), written for an owner who comes to it cold — from other
+work, knowing of the project what CLAUDE.md says — as the PR is opened: what this is, what was done, what was found or
+what it does now, what it means, what is next, what is needed from the owner and how it was checked, a section with
+nothing to say left out. The briefing selects — it carries what the owner needs to understand the result, to decide and
+to pick the work up, and points at the record for the rest — and it says no more than the record does: a statement is no
+stronger, wider or surer than the record it retells and keeps that record's limits, exceptions and counts and who did
+what, "every", "only" or "nothing" stands only where the record says it, an example says whether it is real or made up,
+a caveat sits where it bears, and a figure is a **plain reading** (§Canonical and pointer sites). In it each ask stands
+alone, with its options, what each costs, the recommendation or that there is none, and whether it blocks the merge;
+after the asks come the rulings made without the owner, the session's or a seat's, that change what the item does,
+claims, costs or leaves out, each rule of session conduct a plan adds, marked new, and what a merge without comment
+does: what lands, which asks take their default, what stays open. How it was checked says first what weakens the merge —
+a gate that did not approve, a change no gate round read, a review that did not run, a failing test — and the **record**
+sits folded below it: the test evidence and the gates, every ruling made in the owner's place, the seat log, the cost
+line, what is open and ungated. Before a planning or an implementation PR is opened its briefing takes a **cold read**,
+for the dry read's reason (§Handoff economics): a fresh subagent (§Model policy, Dispatch), given the briefing and
+nothing else of the item, says what the item is, what was done and found, what it means and what is asked, and names the
+first question it would put (its brief: [docs/skeletons/cold-read.md](skeletons/cold-read.md)). Where an answer is
+missing, wrong or stronger than the record, the session rewrites the briefing and a second fresh reader reads it, the
+last; the record says what the reads changed. The message that tells the owner the PR is open carries the same briefing
+and the link, and of the process no more than a line or two unless it needs a decision.
 
 ### III. Survey session
 
@@ -239,22 +264,23 @@ against our understanding). Method: research subagents — a parallel fan-out on
 session (§Model policy, Dispatch) — primary sources cited inline and their PDFs filed under `docs/papers/` (a
 paywalled one queued for the owner in [docs/papers/REQUESTS.md](papers/REQUESTS.md)), every citation checked against
 its source by an independent **verification pass**, the survey's gate, and the findings landing through the usual PR
-gate. The tool is [tools/lit.py](../tools/lit.py) and the procedure
-[docs/runbooks/literature-search.md](runbooks/literature-search.md); the tool's setup is the five-section handoff
-[docs/handoffs/HANDOFF-research-setup.md](handoffs/HANDOFF-research-setup.md), instantiated at adoption — its checks
-first, each step idempotent and run only when its check fails, the closing fresh-shell check on every pass, every
-key-holding action the owner's — so a machine already set up passes every check and the handoff ends, and a
-half-configured one resumes at its first failing step.
+gate, its description opening with a briefing (§II, Reports to the owner). The tool is [tools/lit.py](../tools/lit.py)
+and the procedure [docs/runbooks/literature-search.md](runbooks/literature-search.md); the tool's setup is the
+five-section handoff [docs/handoffs/HANDOFF-research-setup.md](handoffs/HANDOFF-research-setup.md), instantiated at
+adoption — its checks first, each step idempotent and run only when its check fails, the closing fresh-shell check on
+every pass, every key-holding action the owner's — so a machine already set up passes every check and the handoff ends,
+and a half-configured one resumes at its first failing step.
 **Triggers:** before the ideation of an item whose methods the field may already hold, before any public writeup or
 release, when a watchlist item fires, or on the owner's request.
 
 ### Small-change lane
 
-Typos, one-line bugs, doc corrections: branch → fix → PR. No design doc, no plan, no gates, no ceremony. Judgment call;
-when a "small change" starts growing opinions, it upgrades to the loop (the one-way ratchet) — and the loop starts with
-a planning session, so an implementation session that reaches this point stops and flags it. Work an orchestrator did
-inline that belonged in the loop is declared as such in its PR and gets a retrospective review there — a gate round, or
-a seat review where it changed code — before it lands.
+Typos, one-line bugs, doc corrections: branch → fix → PR. No design doc, no plan, no gates, no ceremony: the description
+is a paragraph — what changed, why and what was checked — and takes no cold read. Judgment call; when a "small change"
+starts growing opinions, it upgrades to the loop (the one-way ratchet) — and the loop starts with a planning session, so
+an implementation session that reaches this point stops and flags it. Work an orchestrator did inline that belonged in
+the loop is declared as such in its PR and gets a retrospective review there — a gate round, or a seat review where it
+changed code — before it lands.
 
 A report's deferred minors may land the same way, as a **chore PR** that "Now and next" queues: an implementation-class
 session checks each against `main`, closes those a named check shows closed — a test, a command, a grep — and lists them
@@ -423,24 +449,26 @@ a *handoff* is one-shot — this batch, this window, these results. Handoffs cit
 **Canonical sites** hold a claim: the item's report (a measured figure with its label and interval), the design body (a
 live decision, in its current wording), the design's decision log (a ruling's rationale; the owner's and counsel's
 rulings), the companion log (review records), this document (a rule), AGENTS.md (mechanics), the roadmap (item state,
-the queue, reorders), the explainer, the PR description. **Pointer sites** restate: CLAUDE.md (its Status, its
-Load-bearing facts, its doc map), the roadmap's status paragraphs, the design header. A pointer site carries a link; two
-of them may add a **headline** — the one-sentence result a report's summary states first — copied verbatim with its
-label: the roadmap's status paragraph, and CLAUDE.md's Load-bearing facts (one labelled line per durable finding). A
-**label** is the claim's population, estimator, uncertainty, registration status and limitations; none is dropped, no
-figure is re-derived or rounded, and a pre-registered reading never stands beside a post-hoc one without the label.
-CLAUDE.md's Status carries the current state — what is in flight, what is open, the next session — and no figure; a
-design header carries neither a figure nor a ruling. Before editing a claim, grep every doc — CLAUDE.md, AGENTS.md,
-README, `docs/` (the plans and handoffs reported, edited only as the record freeze allows), the tests' docstrings — for
-its distinctive numbers and phrases, list every hit as a site in the task's brief and the PR, and anchor edits by quoted
-text, never by line number. A changed rule, decision or ruling is **rewritten in place**: it keeps its id and states the
-current rule only — no dated "amended", "superseded" or "overturned" note, no old wording beside the new — and the
-change, its date and its reason go in the decision log's row where a suitable log exists (git holds the rest); a log row
-is never edited (§I); contradictory live text is a bug a reviewer flags. **The record freeze:** a certification report
-is frozen at its merge — one banner under its title, pointer lines at the head of a section a later item amended, no row
-edited; a plan or handoff gets a banner and an index row, a plan also the in-place rewrite of a plan ruling, pinned fact
-or binding block when a ruling of the loop amends what it sets (§Model policy, Records), and a standing handoff its
-re-pin (§Handoff economics) — nothing else.
+the queue, reorders), the explainer, the PR description's record (§II, Reports to the owner). **Pointer sites** restate:
+CLAUDE.md (its Status, its Load-bearing facts, its doc map), the roadmap's status paragraphs, the design header. A
+pointer site carries a link; two of them may add a **headline** — the one-sentence result a report's summary states
+first — copied verbatim with its label: the roadmap's status paragraph, and CLAUDE.md's Load-bearing facts (one labelled
+line per durable finding). A **label** is the claim's population, estimator, uncertainty, registration status and
+limitations; none is dropped, no figure is re-derived or rounded, and a pre-registered reading never stands beside a
+post-hoc one without the label. A **plain reading** is a claim retold for the owner in a briefing: it may round a figure
+and convert its unit, it says nothing stronger, wider or surer than the claim, it points at the claim's home, a figure
+it works out itself says so, and no site copies from it. CLAUDE.md's Status carries the current state — what is in
+flight, what is open, the next session — and no figure; a design header carries neither a figure nor a ruling. Before
+editing a claim, grep every doc — CLAUDE.md, AGENTS.md, README, `docs/` (the plans and handoffs reported, edited only as
+the record freeze allows), the tests' docstrings — for its distinctive numbers and phrases, list every hit as a site in
+the task's brief and the PR, and anchor edits by quoted text, never by line number. A changed rule, decision or ruling
+is **rewritten in place**: it keeps its id and states the current rule only — no dated "amended", "superseded" or
+"overturned" note, no old wording beside the new — and the change, its date and its reason go in the decision log's row
+where a suitable log exists (git holds the rest); a log row is never edited (§I); contradictory live text is a bug a
+reviewer flags. **The record freeze:** a certification report is frozen at its merge — one banner under its title,
+pointer lines at the head of a section a later item amended, no row edited; a plan or handoff gets a banner and an index
+row, a plan also the in-place rewrite of a plan ruling, pinned fact or binding block when a ruling of the loop amends
+what it sets (§Model policy, Records), and a standing handoff its re-pin (§Handoff economics) — nothing else.
 
 ## Model policy
 
@@ -466,7 +494,7 @@ Each role's model is bound here, and the two seat files' frontmatter carry their
 | Adversarial gate | the Codex CLI's configured default | `opus`, xhigh effort: a general-purpose subagent on the reviewer charter's Gate mode; after it the reviewer seat | the CLI's own configuration; the stand-in named on the dispatch |
 | Spikes | `opus`, xhigh effort | — | named on every dispatch |
 | Implementers and fix waves | `sonnet`; `opus` for a task the plan marks hard; xhigh effort | — | named on every dispatch |
-| Task reviewers, their re-reviews and research fan-out | the least capable model that carries the role | — (named per dispatch) | named on every dispatch |
+| Task reviewers, their re-reviews, cold reads and research fan-out | the least capable model that carries the role | — (named per dispatch) | named on every dispatch |
 
 A default the environment does not offer is **rebound at adoption**, in this table and the seat files: the seats and
 both session classes to the strongest model offered, any other row to a model the environment offers that carries the
@@ -566,11 +594,11 @@ into the plan's decision record as it is made — the plan ruling or pinned fact
 ruling it is — so the plan's readers see the current parameter; a binding block that a ruling of the loop corrects (§II,
 stage 5) is rewritten in place and marked the same way. The **seat log** — every seat call with its seat, its effort,
 its trigger and what it changed (rulings made, findings by severity), and every provisional ruling and skipped seat —
-lives in the PR description and is copied into the design's decision log as the row "Seat log — ‹the session›", so it
-outlives the session; it moves to the companion log when the wave closes. The PR's "rulings made in the owner's place"
-are the tier-1 rulings on open questions, the orchestrator's dismissals, each default taken under the owner's blanket
-approval and, in a planning PR, each rule of session conduct the plan adds to this document's, marked new; a tier-1
-reading of a value from a committed source is listed, not reviewed.
+lives in the PR description's record and is copied into the design's decision log as the row "Seat log — ‹the session›",
+so it outlives the session; it moves to the companion log when the wave closes. The PR's "rulings made in the owner's
+place" are the tier-1 rulings on open questions, the orchestrator's dismissals, each default taken under the owner's
+blanket approval and, in a planning PR, each rule of session conduct the plan adds to this document's, marked new; a
+tier-1 reading of a value from a committed source is listed, not reviewed.
 
 ### The cap
 
@@ -584,11 +612,12 @@ verification it ran and each finding's status in the decision log, and the PR li
 
 **Other subagents** take the binding table's last three rows, the model named on every dispatch: a spike its row's; an
 implementer its row's default, or the row's model for a hard task where the plan marks the task hard (§II, stage 3); a
-fix wave the model of the hardest task whose code it touches; a task reviewer, its re-review or a research fan-out the
-least capable model that can carry the role, chosen per dispatch. The effort is named too where the row gives one, since
-a subagent on another model than the session's does not inherit the session's. A stuck implementer is retried within the
-implementers' models or goes to counsel (trigger 4), never to an implementer on a model its row does not name. Second
-opinions go through the seats: a counsel package when a trigger fires, the reviewer seat at stage 6.
+fix wave the model of the hardest task whose code it touches; a task reviewer, its re-review, a cold read (§II, Reports
+to the owner) or a research fan-out the least capable model that can carry the role, chosen per dispatch. The effort is
+named too where the row gives one, since a subagent on another model than the session's does not inherit the session's.
+A stuck implementer is retried within the implementers' models or goes to counsel (trigger 4), never to an implementer
+on a model its row does not name. Second opinions go through the seats: a counsel package when a trigger fires, the
+reviewer seat at stage 6.
 
 **One subagent at a time.** This is the owner's standing gate on parallel dispatch: the owner, not an agent, decides
 when work fans out, so running subagents concurrently needs the owner to name that fan-out in the session. The reviewer
@@ -732,10 +761,10 @@ but did not derive — and are recorded as in-place amendments in the plan's dec
 A boundary reading can fire 5, 7, 8 and 9 at once, still one counsel call, and reading a handoff's results is where 8
 and 9 fire most. **Trigger 8's publication sites are the union of canonical and pointer sites** (§Canonical and
 pointer sites): an approved claim — one a counsel ruling read — may be copied verbatim with its label under that
-standing; a changed reading — a new comparison, a new population, a step called resolved — goes to counsel again; the
-results document keeps its exception, the numbers living there before counsel rules. A verdict or headline figure
-written at a canonical or pointer site without a counsel ruling reopens the model policy at the owner's review (§Model
-policy, Dispatch).
+standing, and retold as a plain reading in a briefing; a changed reading — a new comparison, a new population, a step
+called resolved — goes to counsel again; the results document keeps its exception, the numbers living there before
+counsel rules. A verdict or headline figure written at a canonical or pointer site without a counsel ruling reopens the
+model policy at the owner's review (§Model policy, Dispatch).
 
 ## Extension — binding blocks verified in an overlay
 

@@ -3,10 +3,10 @@
 ## What
 
 The lane is for changes too small for the loop, a typo or a one-line fix: they land through a branch and a pull request
-that the owner reviews, with none of the loop's ceremony. Whether a change is small is a judgment call, which a one-way
-ratchet back into the loop and a retrospective review of inline work keep honest. A report's deferred minors may land
-the same way, in one pull request, the chore PR, that closes each one a named check shows closed (process.md
-§Small-change lane).
+that the owner reviews, its description one paragraph, with none of the loop's ceremony. Whether a change is small is a
+judgment call, which a one-way ratchet back into the loop and a retrospective review of inline work keep honest. A
+report's deferred minors may land the same way, in one pull request, the chore PR, that closes each one a named check
+shows closed (process.md §Small-change lane).
 
 ## Why
 
