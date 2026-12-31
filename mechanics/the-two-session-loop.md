@@ -22,8 +22,8 @@ the implementation class finished it from a written handoff, with no loss in qua
   planning prompt.
 - [starter/docs/skeletons/kickoff-implementation-session.md](../starter/docs/skeletons/kickoff-implementation-session.md)
   — the implementation prompt.
-- [starter/docs/skeletons/pr-description.md](../starter/docs/skeletons/pr-description.md) — the layered description of
-  both pull requests.
+- [starter/docs/skeletons/pr-description.md](../starter/docs/skeletons/pr-description.md) — the briefing and the record
+  of both pull requests.
 - [starter/CLAUDE.md](../starter/CLAUDE.md) — the digest bullets on the sessions, and the Next line.
 - [starter/.gitignore](../starter/.gitignore) — the `/local/` entry.
 
@@ -60,7 +60,8 @@ the implementation class finished it from a written handoff, with no loss in qua
 2. Write the loop (§II) into the host's process.md in its own words for sessions and branches, with the scope sentence
    (ADOPTING.md, Path B). Its Checkouts paragraph goes with [`worktrees-and-checkouts`](worktrees-and-checkouts.md), its
    stage 5 with [`subagent-driven-development`](subagent-driven-development.md).
-3. Copy the two kickoffs and `pr-description.md` into the host's skeletons, and append `/local/` to its `.gitignore`.
+3. Copy the two kickoffs, `pr-description.md` and `cold-read.md` into the host's skeletons, and append `/local/` to its
+   `.gitignore`.
 4. Bind what the plan check reads: a design with a depth marker and a gate record, and both seat types (process.md §II,
    Implementation session).
 5. Write CLAUDE.md's Status and Next lines to name sessions one by one, never a chain (process.md §Roadmap upkeep), with

@@ -2,6 +2,42 @@
 
 One `## <version>` heading per release, newest first, each entry in the pack's own terms.
 
+## v0.6.0
+
+- `starter/docs/process.md`, the contract, changes what a session reports to the owner: the substance first, the
+  process second. No heading moves. §II gains one paragraph, "Reports to the owner", and ten sentences elsewhere point
+  at it or make room for it, so a repository that took v0.5.0 can carry them across one by one.
+- **A PR's description opens with a briefing** (§II, Reports to the owner; the hard stop; stage 7). It is written for an
+  owner who comes to it cold: what this is, what was done, what was found, what it means, what is next, what is needed
+  from the owner and how it was checked. It selects, it says no more than the record does, and it is in everyday
+  words. The sentence it replaces had a report lead with a high-level layer of four parts; every report to the
+  owner, a PR's or not, still leads with what was done, what was found and what is asked, and a label or an id is now
+  only a pointer anywhere in it.
+- **The record sits folded below the briefing:** the test evidence and the gates, every ruling made in the owner's
+  place, the seat log, the cost line, what is open and ungated. Nothing leaves the description. The briefing names the
+  rulings that change what the item does, claims, costs or leaves out, and says what a merge without comment does.
+- **A figure in a briefing is a plain reading** (§Canonical and pointer sites). It may round a figure and convert its
+  unit; it says nothing stronger, wider or surer than the claim; it points at the claim's home; and no site copies
+  from it. The description's record, and no longer the whole description, is a canonical site. Where the measurement
+  extension is kept, an approved claim may be retold so in a briefing.
+- **The cold read** (§II, Reports to the owner; §Model policy, The binding table and Dispatch). Before a planning or
+  an implementation PR is opened, a fresh subagent on the least capable model that carries the role reads the briefing
+  and nothing else of the item, and says what it took from it. The session mends what the reader could not get, and a
+  second reader is the last. What comes back is findings, not a verdict.
+- **The message that says a PR is open carries the same briefing.** A survey's PR opens with a briefing too; a small
+  change's description is one paragraph and takes no cold read (§III; §Small-change lane).
+- `starter/docs/skeletons/pr-description.md` is rewritten. Seven sections of the briefing — What this is, What was
+  done, What was found, What it means, What's next, What I need from you, How it was checked — replace Done, Results,
+  Recommendations and The ask; the five sections of the record keep their names. A host that nested the old headings
+  in its pull request template renames four and adds three. `starter/docs/skeletons/cold-read.md`, new, is the
+  reader's brief, so the skeletons are fifteen.
+- The contract's total goes from 12,200 to 12,800 words, in `starter/docs/doc-budgets.json` and in the default that
+  `starter/tools/doc_budgets.py init` writes; the rule adds 630.
+- The digest gains a bullet; AGENTS.md's pull request line and three kickoffs name the briefing; the mechanics pages
+  `working-with-the-owner`, `the-two-session-loop`, `the-small-change-lane` and `one-home-per-fact` follow.
+- What paid for it: in the reports that the old rule produced, more than half the text was the process's own record,
+  and for about one report in three the owner had to ask what had been done or what it meant.
+
 ## v0.5.0
 
 - `starter/docs/process.md`, the contract, changes so that the loop runs inside two allowances: the strongest model's,

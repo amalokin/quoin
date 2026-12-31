@@ -52,6 +52,9 @@ ending at the planning PR; the queue is the roadmap's [Now and next](docs/roadma
 - One home per fact: status sites are replaced at merge within their budgets, a claim is grepped at every site
   before it is edited, and a changed rule is rewritten in place (process.md §Canonical and pointer sites; §Budgets).
 - Ask the owner only what only the owner can answer; defaults get recorded rulings (process.md §II).
+- A report to the owner puts the substance first: a PR's description opens with the briefing, which a fresh subagent
+  reads cold before a planning or an implementation PR is opened, and the message that says the PR is open carries it
+  (process.md §II, Reports to the owner).
 
 ## Load-bearing facts (one labelled line each; the home linked)
 

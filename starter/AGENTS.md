@@ -79,8 +79,8 @@
   ([docs/process.md](docs/process.md) §Adversarial review protocol, Scopes); a branch is pushed when a handoff or a
   cross-machine step needs its commit on `origin` ([docs/process.md](docs/process.md) §Handoff economics); nothing is
   ever pushed to `main`. Outside the loop, open a PR, commit or push only at the owner's ask.
-- A PR is cut and described as [docs/process.md](docs/process.md) §II, stage 7 says. The checks (`{{LINT_COMMAND}}`,
-  `{{TEST_COMMAND}}`) pass before review is requested.
+- A PR is cut as [docs/process.md](docs/process.md) §II, stage 7 says, and its description opens with the briefing (§II,
+  Reports to the owner). The checks (`{{LINT_COMMAND}}`, `{{TEST_COMMAND}}`) pass before review is requested.
 
 <!-- fill: the commit scopes this project uses and any rule the host adds, such as a ticket reference or a sign-off; the rule is that process.md holds the format and this file only what is the project's own -->
 

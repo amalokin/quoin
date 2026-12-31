@@ -795,7 +795,7 @@ def test_init_writes_the_defaults_and_refuses_to_overwrite(
             },
             "docs/process.md": {
                 "baseline_words": words(root, "docs/process.md"),
-                "target_words": 12200,
+                "target_words": 12800,
                 **since,
             },
             "AGENTS.md": {

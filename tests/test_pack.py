@@ -62,6 +62,7 @@ LINK = re.compile(r"\]\(([^)\s]+)\)")
 SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]+:")
 
 SKIPPED_DIRS = {".git", "__pycache__", ".pytest_cache"}
+SKIPPED_FILES = {".git"}  # a worktree's `.git` is a file, git's and not the pack's
 
 # The contract's shape: every `## ` and `### ` heading of the starter's process.md, exact and in order. The other
 # starter files cite these sections by name.
@@ -124,7 +125,7 @@ EXTENSION_SATELLITES = {
 }
 
 # process.md's word budget, counted as the budget check counts words: whitespace-split tokens.
-PROCESS_WORDS = 12_200
+PROCESS_WORDS = 12_800
 # The starter's document check. The pack's tests load it by its path and run it as `python3 -I <path>`, since they
 # cannot import the starter as a package.
 DOC_BUDGETS = STARTER / "tools" / "doc_budgets.py"
@@ -231,7 +232,7 @@ INTERPRETED_GATE = re.compile(
     r"(?<![\w./-])(?:\{\{INTERPRETER\}\}|python[\d.]*|(?:ba|z|da)?sh|node)(?![\w./-])(?:\s+-\S+)*\s+\S*codex_gate\.sh"
 )
 
-# The skeletons (process.md §Doc taxonomy, the Skeletons row): fourteen templates under
+# The skeletons (process.md §Doc taxonomy, the Skeletons row): fifteen templates under
 # docs/skeletons/, each a document's house shape as a title and headings with one line of guidance under each and no
 # content, and the four session kickoff prompts the owner copies into a gitignored local/. The names are exact.
 SKELETONS = STARTER / "docs" / "skeletons"
@@ -243,6 +244,7 @@ SKELETON_NAMES = [
     "report.md",
     "explainer.md",
     "pr-description.md",
+    "cold-read.md",
     "gate-focus.md",
     "counsel-package.md",
     "reviewer-package.md",
@@ -250,6 +252,32 @@ SKELETON_NAMES = [
     "kickoff-implementation-session.md",
     "kickoff-pickup-session.md",
     "kickoff-survey-session.md",
+]
+# The PR description's headings, exact and in order (process.md §II, Reports to the owner): the briefing's seven
+# sections, then the record's five, which the description folds below the briefing.
+PR_DESCRIPTION_SECTIONS = [
+    "## What this is",
+    "## What was done",
+    "## What was found",
+    "## What it means",
+    "## What's next",
+    "## What I need from you",
+    "## How it was checked",
+    "## Test evidence and gates",
+    "## Rulings made in the owner's place",
+    "## Seat log",
+    "## Cost",
+    "## Open and ungated",
+]
+# The cold-read brief's headings, exact and in order: the reader, the five questions, what stopped the reader, the
+# one question it would put, the shape of the return, and the briefing it reads.
+COLD_READ_SECTIONS = [
+    "## The reader",
+    "## The questions",
+    "## What stopped the reader",
+    "## The first question",
+    "## The return",
+    "## The briefing",
 ]
 # A kickoff is a prompt pasted into a session: it opens with the launch line, the command that starts the session, which
 # leaves the model to the binding table (an id is written only there) and the effort to the owner's confirmation.
@@ -353,6 +381,20 @@ MONTH_YEAR = re.compile(
 )
 MODEL_WORD = re.compile(r"\b(?:fable|opus|sonnet|haiku)\b", re.IGNORECASE)
 
+# The wording that a report to the owner no longer has (process.md §II, Reports to the owner): the contract once asked
+# for a layer of plain words at the top of a report, and a file that still says so states a rule the contract has
+# dropped. The phrases are found as `retired_wording_hits` reads them, in every text file of the pack but those of
+# REPORT_WORDING_EXEMPT, the paths from the pack root: the changelog, which records the change in the old words, and
+# this file, which names them.
+RETIRED_REPORT_WORDING = (
+    "high-level layer",
+    "layered description",
+    "in layers",
+    "top layer",
+    "done, results, recommendations",
+)
+REPORT_WORDING_EXEMPT = ("CHANGELOG.md", "tests/test_pack.py")
+
 # The path-B host, the repository a fusion session is rehearsed on (ADOPTING.md, Path B): a small service whose
 # conventions differ from the starter's defaults on purpose. It is a repository in miniature, with a unittest suite and
 # a make target of its own, so the pack's collection skips it (conftest.py) and a test here runs its check as the host's
@@ -389,17 +431,18 @@ def line_of(text: str, offset: int) -> int:
 
 
 def all_files(root: Path | None = None) -> list[Path]:
-    """Every file under `root` (the pack by default), outside .git and the caches, in path order."""
+    """Every file under `root` (the pack by default), in path order. The directories of `SKIPPED_DIRS` (.git and the
+    caches) are pruned with their files; the one file left out is a worktree's `.git`, so a regular file named like a
+    cache directory is read."""
     found = []
     for directory, subdirs, names in os.walk(PACK if root is None else root):
         subdirs[:] = [name for name in subdirs if name not in SKIPPED_DIRS]
-        found += [Path(directory) / name for name in names if name not in SKIPPED_DIRS]
+        found += [Path(directory) / name for name in names if name not in SKIPPED_FILES]
     return sorted(found)
 
 
 def text_files(root: Path | None = None) -> list[Path]:
-    """Every file under `root` (the pack by default), outside .git and the caches, that decodes as UTF-8, in path
-    order."""
+    """Every file of `all_files(root)` (the pack by default) that decodes as UTF-8, in path order."""
     found = []
     for path in all_files(root):
         try:
@@ -425,6 +468,28 @@ def not_utf8_text(root: Path | None = None) -> list[str]:
             continue
         if b"\0" in data:
             found.append(f"{path.relative_to(base).as_posix()}: a NUL byte")
+    return found
+
+
+def retired_wording_hits(text: str) -> list[str]:
+    """The phrases of `RETIRED_REPORT_WORDING` that occur in `text`, each once and in the tuple's order. Case is ignored
+    and every run of whitespace is read as one space, so a phrase broken across a line is found."""
+    folded = " ".join(text.lower().split())
+    return [phrase for phrase in RETIRED_REPORT_WORDING if phrase in folded]
+
+
+def retired_wording_found(root: Path | None = None) -> list[str]:
+    """`<path>: '<phrase>', ...` for every text file under `root` (the pack by default) that holds a phrase of
+    `RETIRED_REPORT_WORDING`, in path order, the paths of `REPORT_WORDING_EXEMPT` (read from `root`) left out."""
+    base = PACK if root is None else root
+    found = []
+    for path in text_files(root):
+        rel = path.relative_to(base).as_posix()
+        if rel in REPORT_WORDING_EXEMPT:
+            continue
+        hits = retired_wording_hits(path.read_text(encoding="utf-8"))
+        if hits:
+            found.append(f"{rel}: " + ", ".join(f"'{phrase}'" for phrase in hits))
     return found
 
 
@@ -1318,6 +1383,14 @@ def test_no_address_or_key_shape():
     assert not found, "the shape of an address or a key (the text itself is never printed):\n" + "\n".join(found)
 
 
+def test_no_file_keeps_the_retired_report_wording():
+    """No file of the pack holds a phrase of `RETIRED_REPORT_WORDING`, but the changelog, which records the change in
+    the old words, and this file, which names them. The failure names each file with the phrases it holds, so that a
+    page left behind by a change of the rule is found by its path."""
+    found = retired_wording_found()
+    assert not found, "files that keep the wording a report to the owner no longer has:\n" + "\n".join(found)
+
+
 def test_license_is_mit_in_the_pack():
     assert (PACK / "LICENSE").read_text(encoding="utf-8").startswith("MIT License")
 
@@ -1496,6 +1569,21 @@ def test_doc_budgets_check_passes_on_the_starter():
         ["python3", "-I", str(DOC_BUDGETS), "check", "--root", str(STARTER)], capture_output=True, text=True
     )
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_init_then_check_passes_on_the_starter(tmp_path):
+    """The document check's defaults agree with the starter's own contract: in a scratch copy of the starter,
+    `doc_budgets.py init --force` writes the tool's defaults over the budgets file and `check` then exits 0 over the
+    copy, as an adopter who runs `init` would find. No other test compares the file with the tool's defaults, so a total
+    raised in the file and not in the tool is caught here."""
+    root = tmp_path / "starter"
+    shutil.copytree(STARTER, root, ignore=shutil.ignore_patterns(*SKIPPED_DIRS))
+    tool = root / "tools" / "doc_budgets.py"
+    for command in (["init", "--force"], ["check"]):
+        done = subprocess.run(
+            ["python3", "-I", str(tool), *command, "--root", str(root)], capture_output=True, text=True
+        )
+        assert done.returncode == 0, f"doc_budgets.py {command[0]} on the copy:\n{done.stdout}{done.stderr}"
 
 
 # The R ids the id registry's pattern and the document check's grammar are held to agree on: the ones both read, and
@@ -1801,7 +1889,7 @@ def test_research_setup_handoff_has_the_contracts_five_sections():
 
 
 def test_skeletons_are_headings_with_one_guidance_line():
-    """docs/skeletons/ holds exactly the fourteen templates of SKELETON_NAMES (process.md §Doc taxonomy, the Skeletons
+    """docs/skeletons/ holds exactly the fifteen templates of SKELETON_NAMES (process.md §Doc taxonomy, the Skeletons
     row), and each is a title and headings with one line of guidance under every heading below the title
     (`skeleton_shape_problems`), none empty and none more. The handoff skeleton's `## ` headings are the contract's
     five (process.md §Handoff economics), the ones the setup handoff keeps, in order."""
@@ -1833,6 +1921,24 @@ def test_skeletons_cite_process_by_section_and_link_nothing():
         text = path.read_text(encoding="utf-8")
         problems += [f"{name}: {found}" for found in skeleton_content_problems(text, kickoff=name.startswith(KICKOFF))]
     assert not problems, "skeletons that link, hold a comment or cite what is not a section:\n" + "\n".join(problems)
+
+
+def test_pr_description_skeleton_sections_in_order():
+    """The PR description skeleton's `## ` headings are PR_DESCRIPTION_SECTIONS, exact and in file order: the
+    briefing's seven sections and the record's five (process.md §II, Reports to the owner). The check is of the
+    structure, never of a sentence of the rule."""
+    text = (SKELETONS / "pr-description.md").read_text(encoding="utf-8")
+    found = [heading for heading in section_headings(text) if heading.startswith("## ")]
+    assert found == PR_DESCRIPTION_SECTIONS, f"pr-description.md has the sections {found}"
+
+
+def test_cold_read_skeleton_sections_in_order():
+    """The cold-read skeleton's `## ` headings are COLD_READ_SECTIONS, exact and in file order: the reader, the
+    questions, what stopped the reader, the first question, the return and the briefing (process.md §II, Reports to
+    the owner)."""
+    text = (SKELETONS / "cold-read.md").read_text(encoding="utf-8")
+    found = [heading for heading in section_headings(text) if heading.startswith("## ")]
+    assert found == COLD_READ_SECTIONS, f"cold-read.md has the sections {found}"
 
 
 def test_the_gate_focus_skeleton_passes_the_launchers_dash_check(tmp_path):
@@ -2288,6 +2394,49 @@ def test_the_shapes_catch_what_they_name():
         assert SHAPES[name].search(f"a line with {example} in it"), name
     ordinary = "an ordinary line of prose with a v1.2 tag, a 3-part-name and a path like docs/plans/README.md"
     assert not [name for name, shape in SHAPES.items() if shape.search(ordinary)]
+
+
+def test_retired_report_wording_is_named_when_planted():
+    """A text that holds each of the five phrases, one in capitals and one broken across a line, is reported with all
+    five, in the tuple's order wherever they stand in the text; a text that holds none, or only half of a phrase, is
+    reported with none."""
+    phrases = list(RETIRED_REPORT_WORDING)
+    assert len(phrases) == 5
+    stood = list(reversed(phrases))
+    stood[1] = stood[1].upper()
+    stood[0] = stood[0].replace(" ", "\n  ", 1)
+    planted = "\n".join(f"A line that holds {phrase} in it." for phrase in stood)
+    assert retired_wording_hits(planted) == phrases
+    for phrase in phrases:
+        assert retired_wording_hits(f"A line with {phrase} in it.") == [phrase]
+    assert retired_wording_hits("A briefing for an owner who comes to it cold, with the record folded below it.") == []
+    assert retired_wording_hits("The layers of a high-level view, and a top that is done, with results.") == []
+
+
+def test_retired_report_wording_is_found_in_any_file(tmp_path):
+    """A file of any name is read, the two exempt paths are not, and a clean file is not named. A regular file named
+    like a cache directory is read; a `.git` file and the files of a pruned directory are not."""
+    files = {
+        "Makefile": "top layer",
+        "ci/ci.yml": "in layers",
+        "CHANGELOG.md": "high-level layer",
+        "tests/test_pack.py": "high-level layer",
+        "notes.md": "A briefing for an owner who comes to it cold.",
+        "__pycache__": "layered description",
+        ".pytest_cache": "done, results, recommendations",
+        ".git": "top layer",
+        "sub/__pycache__/cached.txt": "in layers",
+    }
+    for name, text in files.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    assert retired_wording_found(tmp_path) == [
+        ".pytest_cache: 'done, results, recommendations'",
+        "Makefile: 'top layer'",
+        "__pycache__: 'layered description'",
+        "ci/ci.yml: 'in layers'",
+    ]
 
 
 def test_github_slug_reads_a_heading_as_github_does():
